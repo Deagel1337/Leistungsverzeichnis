@@ -5,6 +5,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+// API-Route wird registriert
 add_action('rest_api_init', function () {
     register_rest_route('modul-importer/v1', '/create-posts', [
         'methods'  => 'POST',
@@ -13,6 +14,12 @@ add_action('rest_api_init', function () {
     ]);
 });
 
+
+// Funktion Handler für JSON-Daten des Leistungsverzeichnisses
+/**
+ * @param WP_REST_Request $request
+ * @return WP_REST_Response
+ */
 function msi_handle_json(WP_REST_Request $request) {
     $items = $request->get_json_params();
 

@@ -5,13 +5,6 @@ if (!defined('ABSPATH')) {
 }
 
 // Sektionen
-function wporg_section_developers_callback($args) {
-    ?>
-    <p id="<?php echo esc_attr($args['id']); ?>">
-        <?php esc_html_e('Follow the white rabbit.', 'wporg'); ?>
-    </p>
-    <?php
-}
 
 function wporg_section_leistungsverzeichnis_callback($args) {
     ?>
@@ -22,32 +15,10 @@ function wporg_section_leistungsverzeichnis_callback($args) {
 }
 
 // Feld-Callbacks
-function wporg_field_cb($args) {
-    $options = get_option('wporg_options', []);
-    ?>
-    <select
-        id="<?php echo esc_attr($args['label_for']); ?>"
-        data-custom="<?php echo esc_attr($args['wporg_custom_data']); ?>"
-        name="wporg_options[<?php echo esc_attr($args['label_for']); ?>]">
-        <option value="red" <?php selected($options[$args['label_for']] ?? '', 'red'); ?>>
-            <?php esc_html_e('red pill', 'wporg'); ?>
-        </option>
-        <option value="blue" <?php selected($options[$args['label_for']] ?? '', 'blue'); ?>>
-            <?php esc_html_e('blue pill', 'wporg'); ?>
-        </option>
-    </select>
-    <p class="description">
-        <?php esc_html_e('You take the blue pill and the story ends...', 'wporg'); ?>
-    </p>
-    <p class="description">
-        <?php esc_html_e('You take the red pill and you stay in Wonderland...', 'wporg'); ?>
-    </p>
-    <?php
-}
-
+// Die Vorschau zu den Shortcodes wird hier angezeigt
 function wporg_field_leistungsverzeichnis_cb($args) {
     $items = get_option('leistungsverzeichnis_json', []);
-
+    
     if (!empty($items)) {
         echo '<ul style="list-style-type: none; padding: 0;">';
         foreach ($items as $item) {
@@ -76,6 +47,7 @@ function wporg_options_page() {
         'wporg_options_page_html'
     );
 }
+
 add_action('admin_menu', 'wporg_options_page');
 
 // Optionsseite-HTML
@@ -92,15 +64,17 @@ function wporg_options_page_html() {
     ?>
     <div class="wrap">
         <h1><?php echo esc_html(get_admin_page_title()); ?></h1>
-        <form action="options.php" method="post">
-            <?php
-            settings_fields('wporg');
-            do_settings_sections('wporg');
-            submit_button(__('Save Settings', 'wporg'));
-            ?>
-        </form>
-
         <?php msi_render_json_history_box(); ?>
     </div>
     <?php
+}
+
+function get_all_leistungen_posts(): array {
+    $args = [
+        'post_type'      => 'post',
+        'posts_per_page' => -1,
+        'fields'         => 'ids',
+    ];
+    
+    $query = new WP_QUERY($args);
 }
