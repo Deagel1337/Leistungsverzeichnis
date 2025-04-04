@@ -1,0 +1,19 @@
+{
+    "name": "yehor/leistungsverzeichnis",
+    "description": "Custom Plugin for synchronation",
+    "type": "project",
+    "require": {
+    },
+    "license": "GPL-2.0-only",
+    "autoload": {
+        "psr-4": {
+            "Yehor\\Leistungsverzeichnis\\": "includes/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Yehor Strakhov",
+            "email": "yehor.strakhov@th-nuernberg.de"
+        }
+    ]
+}

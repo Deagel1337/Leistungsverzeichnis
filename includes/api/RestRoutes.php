@@ -4,6 +4,7 @@
 if (!defined('ABSPATH')) {
     exit;
 }
+namespace Yehor\Leistungsverzeichnis\api;
 
 // API-Route wird registriert
 add_action('rest_api_init', function () {

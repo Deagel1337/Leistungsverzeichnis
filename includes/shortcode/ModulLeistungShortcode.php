@@ -1,5 +1,7 @@
 <?php
 // Shortcode registrieren
+namespace Yehor\Leistungsverzeichnis\shortcode;
+
 add_shortcode('modul_leistung', function ($atts) {
     $atts = shortcode_atts([
         'leistung'  => '',

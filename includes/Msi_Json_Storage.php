@@ -1,10 +1,12 @@
 <?php
 
+namespace Yehor\Leistungsverzeichnis;
+
 class Msi_Json_Storage {
 
     protected $json;
 
-    public function __construct($jsonData) {
+    public function __construct($jsonData = []) {
         if (is_array($jsonData)) {
             $this->json = $jsonData;
         } elseif (is_string($jsonData)) {
@@ -33,5 +35,40 @@ class Msi_Json_Storage {
         $existing = get_option($optionName, []);
         $existing[] = $this->json;
         return update_option($optionName, $existing);
+    }
+
+    public function save_short_code_and_post_pair($short_code_post_pair): bool {
+        $optionName = 'leistungsverzeichnis_json';
+        $existing = get_option($optionName, []);
+        $existing[] = $short_code_post_pair;
+        return update_option($optionName, $existing);
+    }
+
+    public function get_short_code_pair($short_code) {
+        $optionName = 'leistungsverzeichnis_json';
+        $existing = get_option($optionName, []);
+        foreach ($existing as $pair) {
+            if ($pair['short_code'] === $short_code) {
+                return $pair;
+            }
+        }
+        return null;
+    }
+
+    public function delete_short_code_post_pair($short_code): bool {
+        $optionName = 'leistungsverzeichnis_json';
+        $existing = get_option($optionName, []);
+        foreach ($existing as $key => $pair) {
+            if ($pair['short_code'] === $short_code) {
+                unset($existing[$key]);
+                return update_option($optionName, array_values($existing));
+            }
+        }
+        return false;
+    }
+
+    public function get_all_short_code_post_pairs(): array {
+        $optionName = 'leistungsverzeichnis_json';
+        return get_option($optionName, []);
     }
 }

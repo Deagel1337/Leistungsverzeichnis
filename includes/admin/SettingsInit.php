@@ -1,4 +1,6 @@
 <?php
+namespace Yehor\Leistungsverzeichnis\admin;
+
 function wporg_settings_init() {
     add_settings_section(
         'wporg_leistungsverzeichnis',

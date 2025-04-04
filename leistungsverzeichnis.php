@@ -14,17 +14,8 @@ if (!defined('ABSPATH')) {
 // Konstante für Plugin-Pfad
 define('MSI_PLUGIN_DIR', plugin_dir_path(__FILE__));
 
- function msi_load_files(array $paths) {
-    foreach ($paths as $file) {
-        require_once MSI_PLUGIN_DIR . $file;
-    }
-}
+require_once __DIR__ . '/vendor/autoload.php';
 
-msi_load_files([
-    'includes/Msi_Json_Storage.php',
-    'includes/shortcode/ModulLeistungShortcode.php',
-    'includes/api/RestRoutes.php',
-    'includes/admin/SettingsInit.php',
-    'includes/admin/SettingsPage.php',
-    'includes/admin/LeistungsverzeichnisHistory.php',
-]);
+require_once MSI_PLUGIN_DIR . 'includes/admin/LeistungsverzeichnisHistory.php';
+require_once MSI_PLUGIN_DIR . 'includes/admin/SettingsPage.php';
+require_once MSI_PLUGIN_DIR . 'includes/shortcode/ModulLeistungShortcode.php';

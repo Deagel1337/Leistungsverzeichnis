@@ -26,16 +26,14 @@ echo "✅ ZIP erstellt: $ZIP_PATH"
 
 # Überprüfen, ob der Plugin-Ordner im Container existiert
 echo "📂 Überprüfe, ob der Plugin-Ordner im Container existiert..."
-docker exec "$DOCKER_CONTAINER_NAME" bash -c "[ -d '$WP_PLUGIN_PATH/$PLUGIN_NAME' ] && rm -rf '$WP_PLUGIN_PATH/$PLUGIN_NAME'"
-echo "Alter Inhalt wurde gelöscht" 
-docker exec "$DOCKER_CONTAINER_NAME" bash -c "[ -d '$WP_PLUGIN_PATH' ] || mkdir -p '$WP_PLUGIN_PATH'"
+docker exec "$DOCKER_CONTAINER_NAME" bash -c "[ -d '$WP_PLUGIN_PATH/$PLUGIN_NAME' ] || mkdir -p '$WP_PLUGIN_PATH/$PLUGIN_NAME'"
 
 # ZIP in den Docker-Container kopieren
 echo "📦 Verschiebe ZIP in den Docker-Container: $DOCKER_CONTAINER_NAME"
 docker cp "$ZIP_PATH" "$DOCKER_CONTAINER_NAME:$WP_PLUGIN_PATH"
 
-# Optional: ZIP im Container entpacken
-echo "📂 Entpacke ZIP im Plugins-Ordner des Containers"
-docker exec "$DOCKER_CONTAINER_NAME" bash -c "cd $WP_PLUGIN_PATH && unzip -o $ZIP_NAME && rm $ZIP_NAME"
+# ZIP im Container entpacken in einen eigenen Ordner
+echo "📂 Entpacke ZIP im Plugins-Ordner des Containers in den Ordner $PLUGIN_NAME"
+docker exec "$DOCKER_CONTAINER_NAME" bash -c "cd $WP_PLUGIN_PATH && unzip -o $ZIP_NAME -d $PLUGIN_NAME && rm $ZIP_NAME"
 
-echo "✅ Plugin wurde in den WordPress-Plugins-Ordner verschoben und entpackt."
+echo "✅ Plugin wurde in den WordPress-Plugins-Ordner verschoben und in den Ordner $PLUGIN_NAME entpackt."
