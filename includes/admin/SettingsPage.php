@@ -51,6 +51,7 @@ add_action('admin_menu', function () {
 });
 
 // Optionsseite-HTML
+// Hier wird die ganze Seite gerendert
 function wporg_options_page_html() {
     if (!current_user_can('manage_options')) {
         return;
@@ -71,8 +72,23 @@ function wporg_options_page_html() {
         <?php render_group_of_posts_by_categories(); ?>
         <h1>Pairing</h1>
         <?php render_short_code_pairer_compoenet(); ?>
+        <!-- <h1>Regisitrierte Short Codes</h1>
+        <?php render_registered_short_codes(); ?> -->
     </div>
     <?php
+}
+
+function render_registered_short_codes() {
+    $short_codes = array_keys($GLOBALS['shortcode_tags']);
+
+    echo '<div class="shortcode-list">';
+    echo '<h2>Registrierte Shortcodes</h2>';
+    echo '<ul style="list-style: none; padding-left: 0;">';
+    foreach ($short_codes as $short_code) {
+        echo '<li>' . esc_html($short_code) . '</li>';
+    }
+    echo '</ul>';
+    echo '</div>';
 }
 
 function render_leistungsverzeichnis_categories() {

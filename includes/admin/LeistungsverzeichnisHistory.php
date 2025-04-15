@@ -54,6 +54,7 @@ function msi_render_json_history_box() {
     echo '</div>';
 }
 
+// CSS, um ein Element aufklappbar zu machen
 add_action('admin_footer', function () {
     ?>
     <script>
@@ -166,7 +167,6 @@ function get_short_codes(): array {
     global $shortcode_tags; // WordPress speichert alle registrierten Shortcodes in dieser globalen Variable
     return array_keys($shortcode_tags); // Gibt die Namen aller registrierten Shortcodes zurück
 }
-
 
 function render_short_code_pairer_compoenet() {
     $short_codes = get_short_codes();
