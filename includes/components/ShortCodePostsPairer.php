@@ -8,11 +8,13 @@ class ShortCodePostsPairer {
     private $json_storage;
     private $posts = [];
     private $short_codes = [];
+    private $optionName = '';
 
-    public function __construct(Msi_Json_Storage $json_storage,$posts, $short_codes) {
+    public function __construct(Msi_Json_Storage $json_storage,$posts, $short_codes, $optionName) {
         $this->json_storage = $json_storage;
         $this->posts = $posts;
         $this->short_codes = $short_codes;
+        $this->optionName = $optionName;
     }
 
     public function pair_short_code_and_post($short_code, $post): bool {
@@ -22,7 +24,7 @@ class ShortCodePostsPairer {
                 'post'       => $post,
             ];
 
-            $this->json_storage->save_short_code_and_post_pair($short_code_post_pair);
+            $this->json_storage->save_short_code_and_post_pair($short_code_post_pair, $this->optionName);
 
             $this->short_codes = $this->filter_already_paired_short_codes($this->short_codes);
             $this->posts = $this->filter_already_paired_posts($this->posts);
@@ -34,15 +36,15 @@ class ShortCodePostsPairer {
     }
 
     private function unpair_short_code_and_post($short_code): bool {
-        return $this->json_storage->delete_short_code_post_pair($short_code);
+        return $this->json_storage->delete_short_code_post_pair($short_code, $this->optionName);
     }
 
-    public function get_short_code_post_pair($short_code) {
-        return $this->json_storage->get_short_code_pair($short_code);
+    public function get_short_code_post_pair($short_code): array | null {
+        return $this->json_storage->get_short_code_pair($short_code, $this->optionName);
     }
 
     private function filter_already_paired_short_codes($short_codes): array {
-        $paired_short_codes = array_column($this->json_storage->get_all_short_code_post_pairs(), 'short_code');
+        $paired_short_codes = array_column($this->json_storage->get_all_short_code_post_pairs($this->optionName), 'short_code');
     
         return array_filter($short_codes, function($short_code) use ($paired_short_codes) {
             return !in_array($short_code, $paired_short_codes);
@@ -50,7 +52,7 @@ class ShortCodePostsPairer {
     }
     
     private function filter_already_paired_posts($posts): array {
-        $paired_post_ids = array_column($this->json_storage->get_all_short_code_post_pairs(), 'post');
+        $paired_post_ids = array_column($this->json_storage->get_all_short_code_post_pairs($this->optionName), 'post');
     
         return array_filter($posts, function($post) use ($paired_post_ids) {
             return !in_array($post->ID, $paired_post_ids, true); // Strikter Vergleich
@@ -115,46 +117,17 @@ class ShortCodePostsPairer {
         }
     }
     
-    // public function render_short_code_post_pair() {
-    //     $short_code_posts_pairs = $this->json_storage->get_all_short_code_post_pairs();
-    //     if(!empty($short_code_posts_pairs)) {
-    //         foreach($short_code_posts_pairs as $pair) {
-    //             if(!isset($pair['short_code']) || !isset($pair['post'])) {
-    //                 continue; // Skip if either short_code or post is not set
-    //             }
-
-    //             $post = get_post($pair['post']);
-    //             $short_code = $pair['short_code'];
-                
-    //             if(!$short_code || !$post) {
-    //                 continue; // Shortcode existiert nicht mehr
-    //             }
-    //             echo '<form method="POST" action="">';
-    //             echo '<div>';
-    //             echo '<h3>Shortcode: ' . esc_html($pair['short_code']) . '</h3>';
-    //             echo '<p>Beitrag: ' . esc_html($pair['post']->post_title) . '</p>';
-    //             echo '</div>';
-    //             echo '<input type="hidden" name="short_code" value="' . esc_attr($pair['short_code']) . '">';
-    //             echo '<input type="hidden" name="post" value="' . esc_attr($pair['post']->ID) . '">';
-    //             echo '<input type="submit" name="delete_pair" value="Paar löschen">';
-    //             echo '</form>';
-    //         }
-    //     } else {
-    //         echo '<p>Keine Paare gefunden.</p>';
-    //     }
-    // }
-    
     public function handle_post_request() {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_pair'])) {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') return;
+    
+        if (isset($_POST['delete_pair'])) {
             $short_code = sanitize_text_field($_POST['short_code']);
     
             if (!empty($short_code)) {
-                $deleted = $this->json_storage->delete_short_code_post_pair($short_code);
+                $deleted = $this->unpair_short_code_and_post($short_code);
     
                 if ($deleted) {
-                    // Weiterleitung nach erfolgreichem Löschen, um erneutes POST zu vermeiden
                     wp_redirect(add_query_arg('deleted', '1'));
-                    exit;
                 } else {
                     echo '<div class="notice notice-error"><p>Fehler beim Löschen des Paares.</p></div>';
                 }
@@ -163,43 +136,38 @@ class ShortCodePostsPairer {
     }
 
     public function render_short_code_post_pair() {
-        if (isset($_GET['deleted']) && $_GET['deleted'] === '1') {
-            echo '<div class="notice notice-success"><p>Paar wurde erfolgreich gelöscht.</p></div>';
-        }
-
-        $this->handle_post_request();
-
-        // Paare rendern
-        $short_code_posts_pairs = $this->json_storage->get_all_short_code_post_pairs();
-
+        // Daten laden und anzeigen
+        $short_code_posts_pairs = $this->json_storage->get_all_short_code_post_pairs($this->optionName);
+    
         if (!empty($short_code_posts_pairs)) {
             echo '<div class="scrollable-list">';
             foreach ($short_code_posts_pairs as $pair) {
                 if (!isset($pair['short_code']) || !isset($pair['post'])) {
-                    continue; // Skip if either short_code or post is not set
+                    continue;
                 }
-
-                $post = get_post($pair['post']);
+    
                 $short_code = $pair['short_code'];
-
+                $post = $pair['post'];
+    
                 if (!$short_code || !$post) {
-                    continue; // Shortcode oder Beitrag existiert nicht mehr
+                    continue;
                 }
+    
                 echo '<div class="pair-item">';
                 echo '<form method="POST" action="">';
                 echo '<div>';
-                echo '<h3>Shortcode: ' . esc_html($pair['short_code']) . '</h3>';
+                echo '<h3>Shortcode: ' . esc_html($short_code) . '</h3>';
                 echo '<p>Beitrag: ' . esc_html($post->post_title) . '</p>';
                 echo '</div>';
-                echo '<input type="hidden" name="short_code" value="' . esc_attr($pair['short_code']) . '">';
+                echo '<input type="hidden" name="short_code" value="' . esc_attr($short_code) . '">';
                 echo '<input type="hidden" name="post" value="' . esc_attr($post->ID) . '">';
                 echo '<input type="submit" name="delete_pair" value="Paar löschen">';
                 echo '</form>';
                 echo '</div>';
             }
             echo '</div>';
-
-            // CSS für die Scrollbar
+    
+            // CSS
             echo '<style>
                 .scrollable-list {
                     max-height: 300px;
@@ -218,10 +186,10 @@ class ShortCodePostsPairer {
                 .pair-item:last-child {
                     border-bottom: none;
                 }
-                </style>';
-
+            </style>';
         } else {
             echo '<p>Keine Paare gefunden.</p>';
         }
     }
+    
 }

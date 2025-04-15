@@ -65,10 +65,10 @@ class Msi_Json_Storage {
      * Speichert ein Shortcode-Post-Paar in der Option.
      *
      * @param array $short_code_post_pair Das Shortcode-Post-Paar, das gespeichert werden soll
+     * @param string $optionName Name der Option, die den JSON-Inhalt speichert
      * @return bool true bei Erfolg, false bei Fehlern
      */
-    public function save_short_code_and_post_pair($short_code_post_pair): bool {
-        $optionName = 'leistungsverzeichnis_json';
+    public function save_short_code_and_post_pair($short_code_post_pair, $optionName = 'leistungsverzeichnis_json'): bool {
         $existing = get_option($optionName, []);
         $existing[] = $short_code_post_pair;
         return update_option($optionName, $existing);
@@ -78,10 +78,10 @@ class Msi_Json_Storage {
      * Gibt ein Shortcode-Post-Paar zurück, wenn es existiert.
      *
      * @param string $short_code Der Shortcode, dessen Paar abgerufen werden soll.
+     * @param string $optionName Name der Option, die den JSON-Inhalt speichert
      * @return array|null Das Shortcode-Post-Paar oder null, wenn nicht gefunden
      */
-    public function get_short_code_pair($short_code): array | null {
-        $optionName = 'leistungsverzeichnis_json';
+    public function get_short_code_pair($short_code, $optionName = 'leistungsverzeichnis_json'): array | null {
         $existing = get_option($optionName, []);
         foreach ($existing as $pair) {
             if ($pair['short_code'] === $short_code) {
@@ -95,10 +95,10 @@ class Msi_Json_Storage {
      * Löscht ein Shortcode-Post-Paar aus der Option.
      *
      * @param string $short_code Der Shortcode, dessen Paar gelöscht werden soll.
+     * @param string $optionName Name der Option, die den JSON-Inhalt speichert
      * @return bool true bei Erfolg, false bei Fehlern
      */
-    public function delete_short_code_post_pair($short_code): bool {
-        $optionName = 'leistungsverzeichnis_json';
+    public function delete_short_code_post_pair($short_code, $optionName = 'leistungsverzeichnis_json'): bool {
         $existing = get_option($optionName, []);
     
         foreach ($existing as $key => $pair) {
@@ -123,10 +123,10 @@ class Msi_Json_Storage {
     
 
     /**
+     * @param string $optionName Name der Option, die den JSON-Inhalt speichert
      * @return array Array mit allen Shortcode-Post-Paaren
      */
-    public function get_all_short_code_post_pairs(): array {
-        $optionName = 'leistungsverzeichnis_json';
+    public function get_all_short_code_post_pairs($optionName = 'leistungsverzeichnis_json'): array {
         return get_option($optionName, []);
     }
 

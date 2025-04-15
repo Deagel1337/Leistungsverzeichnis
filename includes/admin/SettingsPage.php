@@ -71,7 +71,13 @@ function wporg_options_page_html() {
         <h1>Beiträge durch Kategorien gefiltert</h1>
         <?php render_group_of_posts_by_categories(); ?> -->
         <h1>Pairing</h1>
-        <?php render_short_code_pairer_compoenet(); ?>
+        <?php
+            if (isset($_GET['deleted']) && $_GET['deleted'] === '1') {
+                echo '<div class="notice notice-success"><p>Paar wurde erfolgreich gelöscht.</p></div>';
+            }
+
+            render_short_code_pairer_compoenet();
+        ?>
         <!-- <h1>Regisitrierte Short Codes</h1>
         <?php render_registered_short_codes(); ?> -->
     </div>
