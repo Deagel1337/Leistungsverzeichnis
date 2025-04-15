@@ -173,6 +173,7 @@ class ShortCodePostsPairer {
         $short_code_posts_pairs = $this->json_storage->get_all_short_code_post_pairs();
 
         if (!empty($short_code_posts_pairs)) {
+            echo '<div class="scrollable-list">';
             foreach ($short_code_posts_pairs as $pair) {
                 if (!isset($pair['short_code']) || !isset($pair['post'])) {
                     continue; // Skip if either short_code or post is not set
@@ -184,7 +185,7 @@ class ShortCodePostsPairer {
                 if (!$short_code || !$post) {
                     continue; // Shortcode oder Beitrag existiert nicht mehr
                 }
-
+                echo '<div class="pair-item">';
                 echo '<form method="POST" action="">';
                 echo '<div>';
                 echo '<h3>Shortcode: ' . esc_html($pair['short_code']) . '</h3>';
@@ -194,25 +195,33 @@ class ShortCodePostsPairer {
                 echo '<input type="hidden" name="post" value="' . esc_attr($post->ID) . '">';
                 echo '<input type="submit" name="delete_pair" value="Paar löschen">';
                 echo '</form>';
+                echo '</div>';
             }
+            echo '</div>';
+
+            // CSS für die Scrollbar
+            echo '<style>
+                .scrollable-list {
+                    max-height: 300px;
+                    overflow-y: auto;
+                    border: 1px solid #ccc;
+                    padding: 10px;
+                    background: #f9f9f9;
+                }
+                .pair-item {
+                    border-bottom: 1px solid #e1e1e1;
+                    padding: 8px 0;
+                }
+                .pair-item form {
+                    margin: 0;
+                }
+                .pair-item:last-child {
+                    border-bottom: none;
+                }
+                </style>';
+
         } else {
             echo '<p>Keine Paare gefunden.</p>';
         }
-
-        // // Formularverarbeitung
-        // if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_pair'])) {
-        //     $short_code = sanitize_text_field($_POST['short_code']);
-        //     $post_id    = intval($_POST['post']);
-
-        //     if ($short_code && $post_id) {
-        //         if ($this->unpair_short_code_and_post($short_code)) {
-        //             echo '<p>Paar wurde erfolgreich gelöscht.</p>';
-        //         } else {
-        //             echo '<p>Fehler beim Löschen des Paares.</p>';
-        //         }
-        //     } else {
-        //         echo '<p>Ungültige Eingabe.</p>';
-        //     }
-        // }
     }
 }
