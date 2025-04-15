@@ -179,9 +179,10 @@ function render_short_code_pairer_compoenet() {
     // Verwende die importierten Klassen
     $short_code_post_pairer = new ShortCodePostsPairer(new Msi_Json_Storage(), $posts, $short_codes, 'short_code_pairs');
     echo '<h1>Shortcode und Beitrag Paare</h1>';
+    $short_code_post_pairer->handle_post_request();
+    $short_code_post_pairer->handle_pair_request();
     echo '<p>Hier können Sie Shortcodes und Beiträge paaren.</p>';
     $short_code_post_pairer->render_short_code_post_pairer_component();
     echo '<h2>Aktuelle Paare</h2>';
-    $short_code_post_pairer->handle_post_request();
     $short_code_post_pairer->render_short_code_post_pair();
 }

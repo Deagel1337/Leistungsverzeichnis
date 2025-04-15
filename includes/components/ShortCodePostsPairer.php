@@ -60,63 +60,58 @@ class ShortCodePostsPairer {
     }
     
     public function render_short_code_post_pairer_component() {
-        // Aktualisiere die Shortcodes und Beiträge
+        if (isset($_GET['paired']) && $_GET['paired'] === 'success') {
+            echo '<div class="notice notice-success"><p>Das Paar wurde erfolgreich erstellt.</p></div>';
+        }
+    
         $this->short_codes = $this->filter_already_paired_short_codes($this->short_codes);
         $this->posts = $this->filter_already_paired_posts($this->posts);
+    
         echo '<div>';
         echo '<h2>Shortcode und Beitrag Paare einteilen</h2>';
         echo '<form method="POST" action="">';
+    
+        // Shortcode-Dropdown
         echo '<label for="short_code">Shortcode:</label>';
         echo '<select name="short_code" id="short_code">';
-
         foreach ($this->short_codes as $short_code) {
             echo '<option value="' . esc_attr($short_code) . '">' . esc_html($short_code) . '</option>';
         }
-
         echo '</select>';
+    
+        // Beitrag-Dropdown
         echo '<label for="post">Beitrag:</label>';
         echo '<select name="post" id="post">';
-
         foreach ($this->posts as $post) {
             echo '<option value="' . esc_attr($post->ID) . '">' . esc_html($post->post_title) . '</option>';
         }
-
         echo '</select>';
+    
         echo '<input type="submit" value="Paar erstellen" name="create_pair">';
         echo '</form>';
         echo '</div>';
-
-        // Formularverarbeitung
+    }
+    
+    
+    public function handle_pair_request() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_pair'])) {
             $short_code = sanitize_text_field($_POST['short_code']);
             $post_id    = intval($_POST['post']);
-
-            $post = get_post($post_id);
+            $post       = get_post($post_id);
+    
             if ($short_code && $post) {
                 if ($this->pair_short_code_and_post($short_code, $post)) {
-                    // Erfolgreiches Pairing: Seite neu laden
-                    echo "<p>Paar wurde erstellt</p>";
-                    // Debug Informationen
-                    echo "<p> Post ID: ". esc_attr($post->ID)."</p>";
-                    echo "<p> Post Titel: ". esc_html($post->post_title)."</p>";
-                    echo "<p> Shortcode: ". esc_html($short_code)."</p>";
-                    // Aktualisiere die Shortcodes und Beiträge
-                    $this->short_codes = $this->filter_already_paired_short_codes($this->short_codes);
-                    $this->posts = $this->filter_already_paired_posts($this->posts);
+                    // ✅ Weiterleitung nach erfolgreichem Pairing
+                    wp_redirect(add_query_arg('paired', 'success'));
                 } else {
-                    echo '<p>Fehler beim Erstellen des Paares.</p>';
+                    echo '<div class="notice notice-error"><p>Fehler beim Erstellen des Paares.</p></div>';
                 }
             } else {
-                echo '<p>Ungültiger Shortcode oder Beitrag.</p>';
+                echo '<div class="notice notice-error"><p>Ungültiger Shortcode oder Beitrag.</p></div>';
             }
         }
-
-        // Erfolgsmeldung anzeigen, falls vorhanden
-        if (isset($_GET['paired']) && $_GET['paired'] === 'success') {
-            echo '<p>Das Paar wurde erfolgreich erstellt.</p>';
-        }
     }
-    
+
     public function handle_post_request() {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') return;
     
