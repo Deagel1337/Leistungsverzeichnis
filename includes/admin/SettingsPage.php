@@ -43,7 +43,7 @@ function wporg_field_leistungsverzeichnis_cb($args) {
 add_action('admin_menu', function () {
     add_menu_page(
         'WPOrg',
-        'WPOrg Options',
+        'Leistungsverzeichnis',
         'manage_options',
         'wporg',
         __NAMESPACE__ . '\\wporg_options_page_html' // Namespace hinzufügen
