@@ -52,12 +52,21 @@ class ShortCodePostsPairer {
     }
     
     private function filter_already_paired_posts($posts): array {
-        $paired_post_ids = array_column($this->json_storage->get_all_short_code_post_pairs($this->optionName), 'post');
+        $pairs = $this->json_storage->get_all_short_code_post_pairs($this->optionName);
+    
+        // Extrahiere zuverlässig nur die Post-IDs
+        $paired_post_ids = array_map(function($pair) {
+            if (is_object($pair['post']) && isset($pair['post']->ID)) {
+                return (int) $pair['post']->ID;
+            }
+            return (int) $pair['post'];
+        }, $pairs);
     
         return array_filter($posts, function($post) use ($paired_post_ids) {
-            return !in_array($post->ID, $paired_post_ids, true); // Strikter Vergleich
+            return !in_array((int) $post->ID, $paired_post_ids, true); // jetzt klappt der Vergleich garantiert
         });
     }
+    
     
     public function render_short_code_post_pairer_component() {
         if (isset($_GET['paired']) && $_GET['paired'] === 'success') {
@@ -91,7 +100,6 @@ class ShortCodePostsPairer {
         echo '</form>';
         echo '</div>';
     }
-    
     
     public function handle_pair_request() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_pair'])) {
@@ -186,5 +194,4 @@ class ShortCodePostsPairer {
             echo '<p>Keine Paare gefunden.</p>';
         }
     }
-    
 }

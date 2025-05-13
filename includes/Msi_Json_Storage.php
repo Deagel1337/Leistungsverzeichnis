@@ -120,7 +120,6 @@ class Msi_Json_Storage {
     
         return false;
     }
-    
 
     /**
      * @param string $optionName Name der Option, die den JSON-Inhalt speichert
