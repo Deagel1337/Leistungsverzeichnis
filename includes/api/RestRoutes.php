@@ -89,38 +89,38 @@ function msi_handle_json(WP_REST_Request $request) {
     $storage->save_as_file();
     
 
-    // foreach ($items as $item) {
-    //     $schnittstelle = sanitize_text_field($item['Schnittstelle'] ?? '');
-    //     $modul         = sanitize_text_field($item['Modul'] ?? '');
-    //     $leistung      = sanitize_text_field($item['Leistung'] ?? '');
-    //     $aktionen      = sanitize_text_field($item['Aktionen'] ?? '');
-    //     $enthalten     = !empty($item['Leistung enthalten']) && $item['Leistung enthalten'] ? 'Ja' : 'Nein';
+    foreach ($items as $item) {
+        $schnittstelle = sanitize_text_field($item['Schnittstelle'] ?? '');
+        $modul         = sanitize_text_field($item['Modul'] ?? '');
+        $leistung      = sanitize_text_field($item['Leistung'] ?? '');
+        $aktionen      = sanitize_text_field($item['Aktionen'] ?? '');
+        $enthalten     = !empty($item['Leistung enthalten']) && $item['Leistung enthalten'] ? 'Ja' : 'Nein';
 
-    //     $post_title = $schnittstelle . ' – ' . $modul;
+        $post_title = $schnittstelle . ' – ' . $modul;
 
-    //     $shortcode = sprintf(
-    //         '[modul_leistung leistung="%s" aktionen="%s" enthalten="%s"]',
-    //         esc_attr($leistung),
-    //         esc_attr($aktionen),
-    //         esc_attr($enthalten)
-    //     );
+        $shortcode = sprintf(
+            '[modul_leistung leistung="%s" aktionen="%s" enthalten="%s"]',
+            esc_attr($leistung),
+            esc_attr($aktionen),
+            esc_attr($enthalten)
+        );
 
-    //     $query = new WP_Query([
-    //         'post_type'      => 'post',
-    //         'title'          => $post_title,
-    //         'posts_per_page' => 1,
-    //         'fields'         => 'ids'
-    //     ]);
+        $query = new WP_Query([
+            'post_type'      => 'post',
+            'title'          => $post_title,
+            'posts_per_page' => 1,
+            'fields'         => 'ids'
+        ]);
 
-    //     if (empty($query->posts)) {
-    //         wp_insert_post([
-    //             'post_title'   => $post_title,
-    //             'post_content' => $shortcode,
-    //             'post_status'  => 'publish',
-    //             'post_type'    => 'post'
-    //         ]);
-    //     }
-    // }
+        if (empty($query->posts)) {
+            wp_insert_post([
+                'post_title'   => $post_title,
+                'post_content' => $shortcode,
+                'post_status'  => 'publish',
+                'post_type'    => 'post'
+            ]);
+        }
+    }
 
     return new WP_REST_Response(['message' => 'Beiträge wurden erstellt.'], 200);
 }

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Modul Shortcode Importer
  * Description: Erstellt Beiträge mit Shortcodes aus einer JSON API.
- * Version: 1.2.1
+ * Version: 1.2.3
  * Author: Yehor Strakhov
  */
 

@@ -194,4 +194,95 @@ class ShortCodePostsPairer {
             echo '<p>Keine Paare gefunden.</p>';
         }
     }
+
+    public function insert_short_code_into_post($short_code_post_pair) {
+        $post_id = $short_code_post_pair['post']->ID;
+        $post = get_post($post_id);
+
+        if($post) {
+            if (strpos($post->postcontent, $short_code_post_pair['short_code']) === false) {
+                $post->post_content .= "\n" . $short_code_post_pair['short_code'];
+                wp_update_post($post);
+            } else {
+                error_log('[Leistungsverzeichnis-Plugin] Shortcode bereits im Beitrag vorhanden: ' . $short_code_post_pair['short_code']);
+            }
+        }
+    }
+
+    private function check_if_shortcode_is_inserted($short_code_post_pair) {
+        $post_id = $short_code_post_pair['post']->ID;
+        $post = get_post($post_id);
+
+        if ($post) {
+            return strpos($post->post_content, $short_code_post_pair['short_code']) !== false;
+        }
+        return false;
+    }
+
+    public function remove_shortcode_from_post($short_code_post_pair) {
+        $post_id = $short_code_post_pair['post']->ID;
+        $post = get_post($post_id);
+
+        if ($post) {
+            $post->post_content = str_replace($short_code_post_pair['short_code'], '', $post->post_content);
+            wp_update_post($post);
+        }
+    }
+
+    // Render Funktionen für das Hinzufügen, Überprüfen und Löschen von Shortcodes in Posts
+    // Später die Logik und das Rendern in eine separate Klasse auslagern
+    public function render_shortcode_insertion() {
+        $short_code_posts_pairs = $this->json_storage->get_all_short_code_post_pairs($this->optionName);
+
+        if (!empty($short_code_posts_pairs)) {
+            echo '<div class="scrollable-list">';
+            foreach ($short_code_posts_pairs as $pair) {
+                if (!isset($pair['short_code']) || !isset($pair['post'])) {
+                    continue;
+                }
+
+                $short_code = $pair['short_code'];
+                $post = $pair['post'];
+
+                if (!$short_code || !$post) {
+                    continue;
+                }
+
+                echo '<div class="pair-item">';
+                echo '<form method="POST" action="">';
+                echo '<div>';
+                echo '<h3>Shortcode: ' . esc_html($short_code) . '</h3>';
+                echo '<p>Beitrag: ' . esc_html($post->post_title) . '</p>';
+                echo '</div>';
+                echo '<input type="hidden" name="short_code" value="' . esc_attr($short_code) . '">';
+                echo '<input type="hidden" name="post" value="' . esc_attr($post->ID) . '">';
+                echo '<input type="submit" name="insert_shortcode" value="Shortcode einfügen">';
+                echo '</form>';
+                echo '</div>';
+            }
+            echo '</div>';
+        } else {
+            echo '<p>Keine Paare gefunden.</p>';
+        }        
+    }
+
+    public function handle_insert_shortcode_request() {
+        if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['insert_shortcode'])) {
+            $short_code = sanitize_text_field($_POST['short_code']);
+            $shortcode_post_pair = $this->json_storage->get_short_code_pair($short_code);
+            $post_id = intval($_POST['post']);
+            $post = get_post($post_id);
+
+            if ($short_code && $post) {
+                if (!$this->check_if_shortcode_is_inserted($shortcode_post_pair)) {
+                    $this->insert_short_code_into_post($shortcode_post_pair);
+                    echo '<div class="notice notice-success"><p>Shortcode erfolgreich eingefügt.</p></div>';
+                } else {
+                    echo '<div class="notice notice-error"><p>Shortcode bereits im Beitrag vorhanden.</p></div>';
+                }
+            } else {
+                echo '<div class="notice notice-error"><p>Ungültiger Shortcode oder Beitrag.</p></div>';
+            }
+        }
+    }
 }
