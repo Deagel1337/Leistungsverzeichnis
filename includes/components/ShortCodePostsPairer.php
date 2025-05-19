@@ -17,11 +17,11 @@ class ShortCodePostsPairer {
         $this->optionName = $optionName;
     }
 
-    public function pair_short_code_and_post($short_code, $post): bool {
-        if ($short_code && $post) {
+    public function pair_short_code_and_post($short_code, $post_id): bool {
+        if ($short_code && $post_id) {
             $short_code_post_pair = [
                 'short_code' => $short_code,
-                'post'       => $post,
+                'post_id'       => $post_id,
             ];
 
             $this->json_storage->save_short_code_and_post_pair($short_code_post_pair, $this->optionName);
@@ -53,17 +53,15 @@ class ShortCodePostsPairer {
     
     private function filter_already_paired_posts($posts): array {
         $pairs = $this->json_storage->get_all_short_code_post_pairs($this->optionName);
-    
-        // Extrahiere zuverlässig nur die Post-IDs
+
+        // Extrahiere die gespeicherten post_ids (jetzt immer int)
         $paired_post_ids = array_map(function($pair) {
-            if (is_object($pair['post']) && isset($pair['post']->ID)) {
-                return (int) $pair['post']->ID;
-            }
-            return (int) $pair['post'];
+            return (int) $pair['post_id'];
         }, $pairs);
-    
+
+        // Filtere alle Posts, deren ID noch nicht gepairt ist
         return array_filter($posts, function($post) use ($paired_post_ids) {
-            return !in_array((int) $post->ID, $paired_post_ids, true); // jetzt klappt der Vergleich garantiert
+            return !in_array((int) $post->ID, $paired_post_ids, true);
         });
     }
     
@@ -105,10 +103,9 @@ class ShortCodePostsPairer {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_pair'])) {
             $short_code = sanitize_text_field($_POST['short_code']);
             $post_id    = intval($_POST['post']);
-            $post       = get_post($post_id);
     
-            if ($short_code && $post) {
-                if ($this->pair_short_code_and_post($short_code, $post)) {
+            if ($short_code && $post_id) {
+                if ($this->pair_short_code_and_post($short_code, $post_id)) {
                     // ✅ Weiterleitung nach erfolgreichem Pairing
                     wp_redirect(add_query_arg('paired', 'success'));
                 } else {
@@ -145,12 +142,12 @@ class ShortCodePostsPairer {
         if (!empty($short_code_posts_pairs)) {
             echo '<div class="scrollable-list">';
             foreach ($short_code_posts_pairs as $pair) {
-                if (!isset($pair['short_code']) || !isset($pair['post'])) {
+                if (!isset($pair['short_code']) || !isset($pair['post_id'])) {
                     continue;
                 }
     
                 $short_code = $pair['short_code'];
-                $post = $pair['post'];
+                $post = get_post($pair['post_id']);
     
                 if (!$short_code || !$post) {
                     continue;
@@ -196,12 +193,12 @@ class ShortCodePostsPairer {
     }
 
     public function insert_short_code_into_post($short_code_post_pair) {
-        $post_id = $short_code_post_pair['post']->ID;
+        $post_id = $short_code_post_pair['post_id'];
         $post = get_post($post_id);
 
         if($post) {
             if (strpos($post->postcontent, $short_code_post_pair['short_code']) === false) {
-                $post->post_content .= "\n" . $short_code_post_pair['short_code'];
+                $post->post_content .= "\n[" . $short_code_post_pair['short_code'] . "]";
                 wp_update_post($post);
             } else {
                 error_log('[Leistungsverzeichnis-Plugin] Shortcode bereits im Beitrag vorhanden: ' . $short_code_post_pair['short_code']);
@@ -210,7 +207,7 @@ class ShortCodePostsPairer {
     }
 
     private function check_if_shortcode_is_inserted($short_code_post_pair) {
-        $post_id = $short_code_post_pair['post']->ID;
+        $post_id = $short_code_post_pair['post_id'];
         $post = get_post($post_id);
 
         if ($post) {
@@ -220,7 +217,7 @@ class ShortCodePostsPairer {
     }
 
     public function remove_shortcode_from_post($short_code_post_pair) {
-        $post_id = $short_code_post_pair['post']->ID;
+        $post_id = $short_code_post_pair['post_id'];
         $post = get_post($post_id);
 
         if ($post) {
@@ -237,12 +234,12 @@ class ShortCodePostsPairer {
         if (!empty($short_code_posts_pairs)) {
             echo '<div class="scrollable-list">';
             foreach ($short_code_posts_pairs as $pair) {
-                if (!isset($pair['short_code']) || !isset($pair['post'])) {
+                if (!isset($pair['short_code']) || !isset($pair['post_id'])) {
                     continue;
                 }
 
                 $short_code = $pair['short_code'];
-                $post = $pair['post'];
+                $post = get_post($pair['post_id']);
 
                 if (!$short_code || !$post) {
                     continue;
@@ -269,7 +266,7 @@ class ShortCodePostsPairer {
     public function handle_insert_shortcode_request() {
         if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['insert_shortcode'])) {
             $short_code = sanitize_text_field($_POST['short_code']);
-            $shortcode_post_pair = $this->json_storage->get_short_code_pair($short_code);
+            $shortcode_post_pair = $this->json_storage->get_short_code_pair($short_code, $this->optionName);
             $post_id = intval($_POST['post']);
             $post = get_post($post_id);
 
