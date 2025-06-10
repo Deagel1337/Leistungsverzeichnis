@@ -1,0 +1,51 @@
+<?php
+namespace Yehor\Leistungsverzeichnis\services;
+
+use Yehor\Leistungsverzeichnis\Msi_Json_Storage;
+use Yehor\Leistungsverzeichnis\shortcode\ShortCodeManager;
+
+class LeistungsverzeichnisService {
+    public function save_json_and_file($items, $optionName = '') {
+        $storage = new Msi_Json_Storage($items);
+        
+        if(strlen($optionName) > 0) {
+            $storage->saveAsOption($optionName);
+        } else {
+            $storage->saveAsOption();
+        }
+
+        $storage->save_as_file();
+    }
+
+    public function replace_file_if_exists($items) {
+        
+    }
+
+    public function register_shortcodes($items) {
+        // Die ShortCodes zum Leistungsverzeichnis werden von der JSON-Datei geladen
+        // Damit die neuen ShortCodes registriert werden, muss die JSON-Datei aktualisiert werden
+        // und die ShortCodes müssen erneut registriert werden
+        $storage = new Msi_Json_Storage($items);
+        $result_update = $storage->update_saved_file();
+
+        if($result_update) {
+            $file_path = trailingslashit($upload_dir['basedir']) . 'leistungsverzeichnis/leistungsverzeichnis.json';
+            $shortcode_manager = new ShortCodemanager($file_path);
+            $shortcode_manager->create_short_codes_from_json();
+            $result_shortcode_register = $shortcode_manager->register_short_codes();
+
+            if($result_shortcode_register) {
+                // Überprüfen, ob es neue ShortCodes gibt
+                // Wenn ja, dann ShortCode registrieren und eine Nachricht zurücksenden, dass neue ShortCodes vorhanden sind und eingerichtet werden sollen
+                // Im Admin-Menü soll es die Möglichkeit geben zu Entscheiden, ob bei neuen ShortCodes, die noch keinen Beitrag haben, 
+                // automatisch neue Beiträge erstellt und gepaired werden oder mann es manuell macht.
+                // Mal darüber nachdenken.
+                // Fürs erste reicht es, wenn die ShortCodes registriert werden
+            }
+            else {
+                error_log('ShortCodeManager: Fehler beim Registrieren der Shortcodes.');
+                return false;
+            }
+        }
+    }
+}

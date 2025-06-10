@@ -6,8 +6,7 @@ class ShortCodeManager
     protected $shortcodes = [];
     private $saved_json = [];
 
-    public function __construct(string $file_path)
-    {
+    public function __construct(string $file_path) {
         $this->saved_json = $this->load_json_from_file($file_path);
     }
 
@@ -34,9 +33,7 @@ class ShortCodeManager
         return count($this->shortcodes) > 0;
     }
     
-
-    private function load_json_from_file(string $file_path): array
-    {
+    private function load_json_from_file(string $file_path): array {
         if (!file_exists($file_path)) {
             return []; // Datei existiert nicht, leeres Array zurückgeben
         }

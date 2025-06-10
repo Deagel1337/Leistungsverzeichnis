@@ -46,7 +46,7 @@ add_action('admin_menu', function () {
         'Leistungsverzeichnis',
         'manage_options',
         'wporg',
-        __NAMESPACE__ . '\\wporg_options_page_html' // Namespace hinzufügen
+        __NAMESPACE__ . '\\wporg_options_page_html'
     );
 });
 

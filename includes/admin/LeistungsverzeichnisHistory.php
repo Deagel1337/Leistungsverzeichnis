@@ -181,6 +181,7 @@ function render_short_code_pairer_compoenet() {
     echo '<h1>Shortcode und Beitrag Paare</h1>';
     $short_code_post_pairer->handle_post_request();
     $short_code_post_pairer->handle_pair_request();
+    $short_code_post_pairer->handle_all_pair_request();
     $short_code_post_pairer->handle_insert_shortcode_request();
     echo '<p>Hier können Sie Shortcodes und Beiträge paaren.</p>';
     $short_code_post_pairer->render_short_code_post_pairer_component();

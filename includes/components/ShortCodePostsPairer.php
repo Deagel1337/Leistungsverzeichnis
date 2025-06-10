@@ -98,6 +98,56 @@ class ShortCodePostsPairer {
         echo '</form>';
         echo '</div>';
     }
+
+    public function handle_all_pair_request() {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['insert_all_shortcodes'])) {
+            $all_pairs = $this->json_storage->get_all_short_code_post_pairs($this->optionName);
+
+            $success = [];
+            $already = [];
+            $failed  = [];
+
+            foreach ($all_pairs as $pair) {
+                $post_id = $pair['post_id'];
+                $short_code = $pair['short_code'];
+                $post = get_post($post_id);
+
+                if (!$post) {
+                    $failed[] = $short_code . ' → ' . $post_id . ' (Beitrag nicht gefunden)';
+                    continue;
+                }
+
+                if ($this->check_if_shortcode_is_inserted($pair)) {
+                    $already[] = $short_code . ' → ' . $post->post_title;
+                    continue;
+                }
+
+                // Versuch, den Shortcode einzufügen
+                $original_content = $post->post_content;
+                $post->post_content .= "\n[" . $short_code . "]";
+                $result = wp_update_post($post);
+
+                if ($result) {
+                    $success[] = $short_code . ' → ' . $post->post_title;
+                } else {
+                    // Rückgängig machen, falls update fehlschlägt
+                    $post->post_content = $original_content;
+                    $failed[] = $short_code . ' → ' . $post->post_title;
+                }
+            }
+
+            // Ausgabe der Ergebnisse
+            if (!empty($success)) {
+                echo '<div class="notice notice-success"><p>Erfolgreich eingefügt:<br>' . implode('<br>', array_map('esc_html', $success)) . '</p></div>';
+            }
+            if (!empty($already)) {
+                echo '<div class="notice notice-warning"><p>Bereits vorhanden:<br>' . implode('<br>', array_map('esc_html', $already)) . '</p></div>';
+            }
+            if (!empty($failed)) {
+                echo '<div class="notice notice-error"><p>Fehlgeschlagen:<br>' . implode('<br>', array_map('esc_html', $failed)) . '</p></div>';
+            }
+        }
+    }
     
     public function handle_pair_request() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_pair'])) {
@@ -258,6 +308,10 @@ class ShortCodePostsPairer {
                 echo '</div>';
             }
             echo '</div>';
+            
+            echo '<form method="POST" action="">';
+            echo '<input type="submit" name="insert_all_shortcodes" value="Alle Shortcodes einfügen">';
+            echo '</form>';
         } else {
             echo '<p>Keine Paare gefunden.</p>';
         }        

@@ -156,7 +156,7 @@ class Msi_Json_Storage {
      * @param string $filename Dateiname der JSON-Datei
      * @return bool true bei Erfolg, false bei Fehlern
      */
-    private function update_saved_file(string $filename = 'leistungsverzeichnis.json'): bool {
+    public function update_saved_file(string $filename = 'leistungsverzeichnis.json'): bool {
         $upload_dir = wp_upload_dir();
         $base_dir = trailingslashit($upload_dir['basedir']) . 'leistungsverzeichnis/';
 
@@ -213,8 +213,7 @@ class Msi_Json_Storage {
      * @param array $new_data Neues JSON-Array
      * @return array Array mit 'added', 'removed' und 'changed' Einträgen
      */
-    public function compare_with(array $new_data): array
-    {
+    public function compare_with(array $new_data): array {
         $old_data = $this->json;
 
         // Hilfsfunktionen: Indexiere nach "Nr" oder beliebigem Key, hier nehme ich "Nr"

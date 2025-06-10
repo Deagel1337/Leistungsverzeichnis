@@ -1,5 +1,19 @@
 #!/bin/bash
 
+#  Funktion zum Installlieren von Paketen
+install_unzip() {
+    echo "Checke, ob unzip installiert ist..."
+    if ! docker exec "$DOCKER_CONTAINER_NAME" command -v unzip &> /dev/null; then
+        echo "⬇️unzip ist nicht installiert. Installiere unzip..."
+        docker exec "$DOCKER_CONTAINER_NAME" apt update -y
+        docker exec "$DOCKER_CONTAINER_NAME" apt upgrade -y
+        docker exec "$DOCKER_CONTAINER_NAME" apt install unzip -y
+        echo "✅unzip wurde installiert."
+    else
+        echo "✅unzip ist bereits installiert."
+    fi
+}
+
 # Arbeitsverzeichnis = Verzeichnis, in dem das Skript liegt
 PLUGIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGIN_NAME="$(basename "$PLUGIN_DIR")"
@@ -7,7 +21,7 @@ ZIP_NAME="${PLUGIN_NAME}.zip"
 ZIP_PATH="${PLUGIN_DIR}/${ZIP_NAME}"
 
 # Docker-Container-Name und Zielpfad im Container
-DOCKER_CONTAINER_NAME="workpress-wordpress-1" # Ersetze dies mit dem Namen deines Docker-Containers
+DOCKER_CONTAINER_NAME="workpress-wordpress-1"
 WP_PLUGIN_PATH="/var/www/html/wp-content/plugins"
 
 # Alte ZIP löschen, falls vorhanden
@@ -31,6 +45,9 @@ docker exec "$DOCKER_CONTAINER_NAME" bash -c "[ -d '$WP_PLUGIN_PATH/$PLUGIN_NAME
 # ZIP in den Docker-Container kopieren
 echo "📦 Verschiebe ZIP in den Docker-Container: $DOCKER_CONTAINER_NAME"
 docker cp "$ZIP_PATH" "$DOCKER_CONTAINER_NAME:$WP_PLUGIN_PATH"
+
+# Überprüfen, ob unzip installiert ist
+install_unzip
 
 # ZIP im Container entpacken in einen eigenen Ordner
 echo "📂 Entpacke ZIP im Plugins-Ordner des Containers in den Ordner $PLUGIN_NAME"
