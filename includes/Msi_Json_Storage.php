@@ -207,6 +207,14 @@ class Msi_Json_Storage {
         return $json_parsed;
     }
 
+    public function does_json_file_exists(string $file_path = 'leistungsverzeichnis.json'): bool {
+        $upload_dir = wp_upload_dir();
+        $base_dir = trailingslashit($upload_dir['basedir']) . 'leistungsverzeichnis/';
+        $file_path = $base_dir . sanitize_file_name($file_path);
+
+        return file_exists($file_path);
+    }
+
     /**
      * Vergleicht den gespeicherten JSON-Inhalt mit neuen Daten und gibt nur die Änderungen zurück.
      *

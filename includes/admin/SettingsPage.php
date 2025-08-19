@@ -64,12 +64,6 @@ function wporg_options_page_html() {
     settings_errors('wporg_messages');
     ?>
     <div class="wrap">
-        <!-- <h1><?php echo esc_html(get_admin_page_title()); ?></h1>
-        <?php msi_render_json_history_box(); ?>
-        <h1>Kategorien vom Leistungsverzeichnis</h1>
-        <?php render_leistungsverzeichnis_categories(); ?>
-        <h1>Beiträge durch Kategorien gefiltert</h1>
-        <?php render_group_of_posts_by_categories(); ?> -->
         <h1>Pairing</h1>
         <?php
             if (isset($_GET['deleted']) && $_GET['deleted'] === '1') {
@@ -78,8 +72,6 @@ function wporg_options_page_html() {
 
             render_short_code_pairer_compoenet();
         ?>
-        <!-- <h1>Regisitrierte Short Codes</h1>
-        <?php render_registered_short_codes(); ?> -->
     </div>
     <?php
 }
@@ -98,7 +90,7 @@ function render_registered_short_codes() {
 }
 
 function render_leistungsverzeichnis_categories() {
-    $categories = get_leistungsverzeichnis_categories_v2();
+    $categories = get_leistungsverzeichnis_categories();
 
     if (!empty($categories)) {
         echo '<div class="leistungsverzeichnis-categories">';
@@ -115,25 +107,8 @@ function render_leistungsverzeichnis_categories() {
     }
 }
 
-// Get all categories for the Leistungsverzeichnis
+
 function get_leistungsverzeichnis_categories(): array {
-    $args = array(
-        'taxonomy'   => 'category',
-        'hide_empty' => false,
-    );
-
-    $categories = get_categories($args);
-
-    $category_names = [];
-
-    foreach ( $categories as $category ) {
-        array_push($category_names, $category->name);
-    }
-
-    return $category_names;
-}
-
-function get_leistungsverzeichnis_categories_v2(): array {
     $args = array(
         'taxonomy'     => 'category',
         'hide_empty'   => false,

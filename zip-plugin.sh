@@ -21,7 +21,7 @@ ZIP_NAME="${PLUGIN_NAME}.zip"
 ZIP_PATH="${PLUGIN_DIR}/${ZIP_NAME}"
 
 # Docker-Container-Name und Zielpfad im Container
-DOCKER_CONTAINER_NAME="workpress-wordpress-1"
+DOCKER_CONTAINER_NAME="workpress-wordpress1-1"
 WP_PLUGIN_PATH="/var/www/html/wp-content/plugins"
 
 # Alte ZIP löschen, falls vorhanden

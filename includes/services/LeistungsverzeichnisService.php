@@ -26,11 +26,16 @@ class LeistungsverzeichnisService {
         // Damit die neuen ShortCodes registriert werden, muss die JSON-Datei aktualisiert werden
         // und die ShortCodes müssen erneut registriert werden
         $storage = new Msi_Json_Storage($items);
+
+        if(!$storage->does_json_file_exists()) {
+            $storage->save_as_file();
+        }
+        
         $result_update = $storage->update_saved_file();
 
         if($result_update) {
             $file_path = trailingslashit($upload_dir['basedir']) . 'leistungsverzeichnis/leistungsverzeichnis.json';
-            $shortcode_manager = new ShortCodemanager($file_path);
+            $shortcode_manager = new ShortCodeManager($file_path);
             $shortcode_manager->create_short_codes_from_json();
             $result_shortcode_register = $shortcode_manager->register_short_codes();
 

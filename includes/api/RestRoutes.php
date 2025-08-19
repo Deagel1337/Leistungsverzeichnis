@@ -8,7 +8,7 @@ use WP_REST_Response;
 if (!defined('ABSPATH')) exit;
 
 add_action('rest_api_init', function () {
-    register_rest_route('modul-importer/v1', '/create-posts', [
+    register_rest_route('module-importer/v1', '/create-posts', [
         'methods'  => 'POST',
         'callback' => __NAMESPACE__ . '\\msi_handle_json',
         'permission_callback' => '__return_true',
@@ -38,7 +38,11 @@ function msi_handle_shortcode(WP_REST_Request $request) {
     }
 
     $service = new LeistungsverzeichnisService();
-    $service->register_shortcodes($items);
+    $result = $service->register_shortcodes($items);
+
+    if(!$result) {
+        return new WP_REST_Response(['message' => 'Fehler beim Registrieren der Shortcodes.'], 500);
+    }
 
     return new WP_REST_Response(['message' => 'Shortcodes wurden erstellt.'], 200);
 }
