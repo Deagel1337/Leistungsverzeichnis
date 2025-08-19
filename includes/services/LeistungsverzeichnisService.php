@@ -1,12 +1,12 @@
 <?php
 namespace Yehor\Leistungsverzeichnis\services;
 
-use Yehor\Leistungsverzeichnis\Msi_Json_Storage;
+use Yehor\Leistungsverzeichnis\JsonOptionAndFileStorage;
 use Yehor\Leistungsverzeichnis\shortcode\ShortCodeManager;
 
 class LeistungsverzeichnisService {
     public function save_json_and_file($items, $optionName = '') {
-        $storage = new Msi_Json_Storage($items);
+        $storage = new JsonOptionAndFileStorage($items);
         
         if(strlen($optionName) > 0) {
             $storage->saveAsOption($optionName);
@@ -25,12 +25,12 @@ class LeistungsverzeichnisService {
         // Die ShortCodes zum Leistungsverzeichnis werden von der JSON-Datei geladen
         // Damit die neuen ShortCodes registriert werden, muss die JSON-Datei aktualisiert werden
         // und die ShortCodes müssen erneut registriert werden
-        $storage = new Msi_Json_Storage($items);
+        $storage = new JsonOptionAndFileStorage($items);
 
         if(!$storage->does_json_file_exists()) {
             $storage->save_as_file();
         }
-        
+
         $result_update = $storage->update_saved_file();
 
         if($result_update) {

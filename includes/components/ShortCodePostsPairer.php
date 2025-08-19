@@ -2,7 +2,7 @@
 
 namespace Yehor\Leistungsverzeichnis\components;
 
-use Yehor\Leistungsverzeichnis\Msi_Json_Storage;
+use Yehor\Leistungsverzeichnis\JsonOptionAndFileStorage;
 
 class ShortCodePostsPairer {
     private $json_storage;
@@ -10,7 +10,7 @@ class ShortCodePostsPairer {
     private $short_codes = [];
     private $optionName = '';
 
-    public function __construct(Msi_Json_Storage $json_storage,$posts, $short_codes, $optionName) {
+    public function __construct(JsonOptionAndFileStorage $json_storage,$posts, $short_codes, $optionName) {
         $this->json_storage = $json_storage;
         $this->posts = $posts;
         $this->short_codes = $short_codes;
