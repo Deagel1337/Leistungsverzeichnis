@@ -67,6 +67,7 @@ class ShortCodePostsPairer {
     
     
     public function render_short_code_post_pairer_component() {
+        ob_start();
         if (isset($_GET['paired']) && $_GET['paired'] === 'success') {
             echo '<div class="notice notice-success"><p>Das Paar wurde erfolgreich erstellt.</p></div>';
         }
@@ -97,6 +98,7 @@ class ShortCodePostsPairer {
         echo '<input type="submit" value="Paar erstellen" name="create_pair">';
         echo '</form>';
         echo '</div>';
+        return ob_get_clean();
     }
 
     public function handle_all_pair_request() {
@@ -186,6 +188,8 @@ class ShortCodePostsPairer {
     }
 
     public function render_short_code_post_pair() {
+        ob_start();
+
         // Daten laden und anzeigen
         $short_code_posts_pairs = $this->json_storage->get_all_short_code_post_pairs($this->optionName);
     
@@ -240,6 +244,8 @@ class ShortCodePostsPairer {
         } else {
             echo '<p>Keine Paare gefunden.</p>';
         }
+
+        return ob_get_clean();
     }
 
     public function insert_short_code_into_post($short_code_post_pair) {
@@ -279,6 +285,7 @@ class ShortCodePostsPairer {
     // Render Funktionen für das Hinzufügen, Überprüfen und Löschen von Shortcodes in Posts
     // Später die Logik und das Rendern in eine separate Klasse auslagern
     public function render_shortcode_insertion() {
+        ob_start();
         $short_code_posts_pairs = $this->json_storage->get_all_short_code_post_pairs($this->optionName);
 
         if (!empty($short_code_posts_pairs)) {
@@ -314,7 +321,9 @@ class ShortCodePostsPairer {
             echo '</form>';
         } else {
             echo '<p>Keine Paare gefunden.</p>';
-        }        
+        }
+        
+        return ob_get_clean();
     }
 
     public function handle_insert_shortcode_request() {

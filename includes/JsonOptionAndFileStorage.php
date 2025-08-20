@@ -172,11 +172,7 @@ class JsonOptionAndFileStorage {
 
         $result = file_put_contents($file_path, $this->asJsonString());
 
-        if ($result === false) {
-            return false;
-        }
-
-        return true;
+        return $result !== false;
     }
     
     /**

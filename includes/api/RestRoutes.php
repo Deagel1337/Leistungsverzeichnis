@@ -8,11 +8,13 @@ use WP_REST_Response;
 if (!defined('ABSPATH')) exit;
 
 add_action('rest_api_init', function () {
-    register_rest_route('module-importer/v1', '/create-posts', [
-        'methods'  => 'POST',
-        'callback' => __NAMESPACE__ . '\\msi_handle_json',
-        'permission_callback' => '__return_true',
-    ]);
+ 
+    // register_rest_route('module-importer/v1', '/create-posts', [
+    //     'methods'  => 'POST',
+    //     'callback' => __NAMESPACE__ . '\\msi_handle_json',
+    //     'permission_callback' => '__return_true',
+    // ]);
+ 
     register_rest_route('module-importer/v1', '/short-codes', [
         'methods' => 'POST',
         'callback' => __NAMESPACE__ . '\\msi_handle_shortcode',
@@ -22,12 +24,20 @@ add_action('rest_api_init', function () {
 
 function msi_handle_json(WP_REST_Request $request) {
     $items = $request->get_json_params();
+
     if (empty($items)) {
         return new WP_REST_Response(['message' => 'Keine Daten erhalten.'], 400);
     }
+    
     $service = new LeistungsverzeichnisService();
     $service->save_json_and_file($items);
-    return new WP_REST_Response(['message' => 'Beiträge wurden erstellt.'], 200);
+    $result = $service->create_posts_for_shortcodes($items);
+    
+    if($result) {
+        return new WP_REST_Response(['message' => 'Beiträge wurden erstellt.'], 200);
+    }
+    
+    return new WP_REST_Response(['message' => 'Fehler beim Erstellen der Beiträge.'], 500);
 }
 
 function msi_handle_shortcode(WP_REST_Request $request) {

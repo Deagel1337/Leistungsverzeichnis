@@ -17,10 +17,6 @@ class LeistungsverzeichnisService {
         $storage->save_as_file();
     }
 
-    public function replace_file_if_exists($items) {
-        
-    }
-
     public function register_shortcodes($items) {
         // Die ShortCodes zum Leistungsverzeichnis werden von der JSON-Datei geladen
         // Damit die neuen ShortCodes registriert werden, muss die JSON-Datei aktualisiert werden
@@ -52,5 +48,22 @@ class LeistungsverzeichnisService {
                 return false;
             }
         }
+    }
+
+    public function create_posts_for_shortcodes(array $shortcodes): bool {
+        foreach($shortcodes as $shortcode) {
+            $result = wp_insert_post([
+                'post_title' => $shortcode['title'],
+                'post_content' => $shortcode['content'],
+                'post_status' => 'publish',
+                'post_type' => 'post',
+            ]);
+
+            if(is_wp_error($result)) {
+                error_log('Fehler beim Erstellen des Beitrags für Shortcode: ' . $shortcode['title']);
+                return false;
+            }
+        }
+        return true;
     }
 }

@@ -76,11 +76,11 @@ function render_short_code_pairer_component() {
     $short_code_post_pairer->handle_all_pair_request();
     $short_code_post_pairer->handle_insert_shortcode_request();
     echo '<p>Hier können Sie Shortcodes und Beiträge paaren.</p>';
-    $short_code_post_pairer->render_short_code_post_pairer_component();
+    echo $short_code_post_pairer->render_short_code_post_pairer_component();
     echo '<h2>Aktuelle Paare</h2>';
-    $short_code_post_pairer->render_short_code_post_pair();
+    echo $short_code_post_pairer->render_short_code_post_pair();
     echo '<h2>ShortCode in Post rendern</h2>';
-    $short_code_post_pairer->render_shortcode_insertion();
+    echo $short_code_post_pairer->render_shortcode_insertion();
 
     return ob_get_clean();
 }
