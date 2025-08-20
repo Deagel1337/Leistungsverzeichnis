@@ -65,7 +65,6 @@ class ShortCodePostsPairer {
         });
     }
     
-    
     public function render_short_code_post_pairer_component() {
         ob_start();
         if (isset($_GET['paired']) && $_GET['paired'] === 'success') {
@@ -74,27 +73,49 @@ class ShortCodePostsPairer {
     
         $this->short_codes = $this->filter_already_paired_short_codes($this->short_codes);
         $this->posts = $this->filter_already_paired_posts($this->posts);
-    
+        
+        echo '<style>
+            .lvz-form-row {
+                display: flex;
+                align-items: center;
+                margin-bottom: 16px;
+                gap: 10px;
+            }
+            .lvz-form-label {
+                min-width: 120px;
+                font-weight: bold;
+            }
+            .lvz-wide-select {
+                width: 250px;
+                padding: 4px;
+            }
+        </style>';
+
         echo '<div>';
         echo '<h2>Shortcode und Beitrag Paare einteilen</h2>';
         echo '<form method="POST" action="">';
     
         // Shortcode-Dropdown
-        echo '<label for="short_code">Shortcode:</label>';
-        echo '<select name="short_code" id="short_code">';
+        echo '<div class="lvz-form-row">';
+        echo '<label for="short_code" class="lvz-form-label">Shortcode:</label>';
+        echo '<select name="short_code" id="short_code" class="lvz-wide-select">';
         foreach ($this->short_codes as $short_code) {
             echo '<option value="' . esc_attr($short_code) . '">' . esc_html($short_code) . '</option>';
         }
         echo '</select>';
-    
+        echo '</div>';
+
         // Beitrag-Dropdown
-        echo '<label for="post">Beitrag:</label>';
-        echo '<select name="post" id="post">';
+        echo '<div class="lvz-form-row">';
+        echo '<label for="post" class="lvz-form-label">Beitrag:</label>';
+        echo '<select name="post" id="post" class="lvz-wide-select">';
+
         foreach ($this->posts as $post) {
             echo '<option value="' . esc_attr($post->ID) . '">' . esc_html($post->post_title) . '</option>';
         }
+
         echo '</select>';
-    
+        echo '</div>';
         echo '<input type="submit" value="Paar erstellen" name="create_pair">';
         echo '</form>';
         echo '</div>';
@@ -287,7 +308,11 @@ class ShortCodePostsPairer {
     public function render_shortcode_insertion() {
         ob_start();
         $short_code_posts_pairs = $this->json_storage->get_all_short_code_post_pairs($this->optionName);
-
+        echo '<style>
+            .lvz-button {
+                margin-top: 10px;
+            }
+        </style>';
         if (!empty($short_code_posts_pairs)) {
             echo '<div class="scrollable-list">';
             foreach ($short_code_posts_pairs as $pair) {
@@ -317,7 +342,7 @@ class ShortCodePostsPairer {
             echo '</div>';
             
             echo '<form method="POST" action="">';
-            echo '<input type="submit" name="insert_all_shortcodes" value="Alle Shortcodes einfügen">';
+            echo '<input type="submit" class="lvz-button" name="insert_all_shortcodes" value="Alle Shortcodes einfügen">';
             echo '</form>';
         } else {
             echo '<p>Keine Paare gefunden.</p>';

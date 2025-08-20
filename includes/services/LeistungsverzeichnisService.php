@@ -17,7 +17,7 @@ class LeistungsverzeichnisService {
         $storage->save_as_file();
     }
 
-    public function register_shortcodes($items) {
+    public function register_shortcodes(array $items): bool {
         // Die ShortCodes zum Leistungsverzeichnis werden von der JSON-Datei geladen
         // Damit die neuen ShortCodes registriert werden, muss die JSON-Datei aktualisiert werden
         // und die ShortCodes müssen erneut registriert werden
@@ -30,6 +30,7 @@ class LeistungsverzeichnisService {
         $result_update = $storage->update_saved_file();
 
         if($result_update) {
+            $upload_dir = wp_upload_dir();
             $file_path = trailingslashit($upload_dir['basedir']) . 'leistungsverzeichnis/leistungsverzeichnis.json';
             $shortcode_manager = new ShortCodeManager($file_path);
             $shortcode_manager->create_short_codes_from_json();
@@ -48,6 +49,8 @@ class LeistungsverzeichnisService {
                 return false;
             }
         }
+
+        return true;
     }
 
     public function create_posts_for_shortcodes(array $shortcodes): bool {

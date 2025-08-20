@@ -18,7 +18,9 @@ add_action('rest_api_init', function () {
     register_rest_route('module-importer/v1', '/short-codes', [
         'methods' => 'POST',
         'callback' => __NAMESPACE__ . '\\msi_handle_shortcode',
-        'permission_callback' => '__return_true',
+        'permission_callback' => function () {
+            return is_user_logged_in() && current_user_can('edit_posts');
+        },
     ]);
 });
 
@@ -50,7 +52,7 @@ function msi_handle_shortcode(WP_REST_Request $request) {
     $service = new LeistungsverzeichnisService();
     $result = $service->register_shortcodes($items);
 
-    if(!$result) {
+    if($result == false) {
         return new WP_REST_Response(['message' => 'Fehler beim Registrieren der Shortcodes.'], 500);
     }
 
