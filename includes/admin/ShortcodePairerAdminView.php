@@ -89,7 +89,7 @@ function render_short_code_pairer_component() {
     }
     
     echo '<p>Hier können Sie Shortcodes und Beiträge paaren.</p>';
-    echo $short_code_post_pairer->render_short_code_post_pairer_component();
+    echo $short_code_post_pairer->render_short_code_post_pairer_component($short_codes, $posts);
     echo '<h2>Aktuelle Paare</h2>';
     echo $short_code_post_pairer->render_short_code_post_pair();
     echo '<h2>ShortCode in Post rendern</h2>';

@@ -16,6 +16,11 @@ define('MSI_PLUGIN_DIR', plugin_dir_path(__FILE__));
 
 require_once __DIR__ . '/vendor/autoload.php';
 
+require_once MSI_PLUGIN_DIR . 'includes/components/ShortCodePostLogic.php';
+require_once MSI_PLUGIN_DIR . 'includes/components/ShortCodePostHandler.php';
+require_once MSI_PLUGIN_DIR . 'includes/components/ShortCodePostRenderer.php';
+require_once MSI_PLUGIN_DIR . 'includes/components/ShortCodePostsPairer.php';
+
 require_once MSI_PLUGIN_DIR . 'includes/admin/ShortcodePairerAdminView.php';
 require_once MSI_PLUGIN_DIR . 'includes/admin/SettingsPage.php';
 require_once MSI_PLUGIN_DIR . 'includes/shortcode/ModulLeistungShortcode.php';
