@@ -24,6 +24,7 @@ add_action('rest_api_init', function () {
     ]);
 });
 
+// Fürs erste deprecated
 function msi_handle_json(WP_REST_Request $request) {
     $items = $request->get_json_params();
 
@@ -49,8 +50,8 @@ function msi_handle_shortcode(WP_REST_Request $request) {
         return new WP_REST_Response(['message' => 'Keine Daten erhalten.'], 400);
     }
 
-    $service = new LeistungsverzeichnisService();
-    $result = $service->register_shortcodes($items);
+    $service = new LeistungsverzeichnisService($items);
+    $result = $service->register_shortcodes();
 
     if($result == false) {
         return new WP_REST_Response(['message' => 'Fehler beim Registrieren der Shortcodes.'], 500);

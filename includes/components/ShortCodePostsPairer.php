@@ -9,14 +9,19 @@ class ShortCodePostsPairer {
     private $posts = [];
     private $short_codes = [];
     private $optionName = '';
+    protected $messages = [];
 
+    
     public function __construct(JsonOptionAndFileStorage $json_storage,$posts, $short_codes, $optionName) {
         $this->json_storage = $json_storage;
         $this->posts = $posts;
         $this->short_codes = $short_codes;
         $this->optionName = $optionName;
     }
-
+    
+    public function get_messages() {
+        return $this->messages;
+    }
     public function pair_short_code_and_post($short_code, $post_id): bool {
         if ($short_code && $post_id) {
             $short_code_post_pair = [
@@ -172,40 +177,79 @@ class ShortCodePostsPairer {
         }
     }
     
-    public function handle_pair_request() {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_pair'])) {
-            $short_code = sanitize_text_field($_POST['short_code']);
-            $post_id    = intval($_POST['post']);
+public function handle_pair_request() {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_pair'])) {
+        $short_code = sanitize_text_field($_POST['short_code']);
+        $post_id    = intval($_POST['post']);
     
-            if ($short_code && $post_id) {
-                if ($this->pair_short_code_and_post($short_code, $post_id)) {
-                    // ✅ Weiterleitung nach erfolgreichem Pairing
-                    wp_redirect(add_query_arg('paired', 'success'));
-                } else {
-                    echo '<div class="notice notice-error"><p>Fehler beim Erstellen des Paares.</p></div>';
-                }
+        if ($short_code && $post_id) {
+            if ($this->pair_short_code_and_post($short_code, $post_id)) {
+                $this->messages[] = [
+                    'type' => 'success',
+                    'content' => 'Das Paar wurde erfolgreich erstellt.'
+                ];
             } else {
-                echo '<div class="notice notice-error"><p>Ungültiger Shortcode oder Beitrag.</p></div>';
+                $this->messages[] = [
+                    'type' => 'error',
+                    'content' => 'Fehler beim Erstellen des Paares.'
+                ];
             }
+        } else {
+            $this->messages[] = [
+                'type' => 'error',
+                'content' => 'Ungültiger Shortcode oder Beitrag.'
+            ];
         }
+        return true;
     }
+    return false;
+}
 
     public function handle_post_request() {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') return;
-    
-        if (isset($_POST['delete_pair'])) {
-            $short_code = sanitize_text_field($_POST['short_code']);
-    
-            if (!empty($short_code)) {
-                $deleted = $this->unpair_short_code_and_post($short_code);
-    
-                if ($deleted) {
-                    wp_redirect(add_query_arg('deleted', '1'));
-                } else {
-                    echo '<div class="notice notice-error"><p>Fehler beim Löschen des Paares.</p></div>';
-                }
-            }
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_post'])) {
+            // Statt wp_redirect + exit
+            // Speichere Ergebnis in einer Eigenschaft
+            $this->messages[] = [
+                'type' => 'success', // oder 'error'
+                'content' => 'Beitrag wurde erfolgreich erstellt!'
+            ];
+            
+            // Optional: Lade die Seite neu ohne den POST-Parameter
+            // wp_redirect(remove_query_arg('create_post'));
+            // exit;
         }
+        
+        // Rückgabewert, damit wir wissen, ob etwas passiert ist
+        return !empty($this->messages);
+    }
+
+    public function handle_delete_request() {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_pair'])) {
+            $short_code = isset($_POST['short_code']) ? sanitize_text_field($_POST['short_code']) : '';
+            
+            if (empty($short_code)) {
+                $this->messages[] = [
+                    'type' => 'error',
+                    'content' => 'ShortCode muss angegeben werden.'
+                ];
+                return true;
+            }
+            
+            if ($this->unpair_short_code_and_post($short_code)) {
+                $this->messages[] = [
+                    'type' => 'success',
+                    'content' => 'Paar wurde erfolgreich gelöscht.'
+                ];
+            } else {
+                $this->messages[] = [
+                    'type' => 'error',
+                    'content' => 'Fehler beim Löschen des Paares.'
+                ];
+            }
+            
+            return true;
+        }
+        return false;
     }
 
     public function render_short_code_post_pair() {

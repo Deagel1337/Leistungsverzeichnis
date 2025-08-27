@@ -5,29 +5,39 @@ use Yehor\Leistungsverzeichnis\JsonOptionAndFileStorage;
 use Yehor\Leistungsverzeichnis\shortcode\ShortCodeManager;
 
 class LeistungsverzeichnisService {
-    public function save_json_and_file($items, $optionName = '') {
-        $storage = new JsonOptionAndFileStorage($items);
-        
-        if(strlen($optionName) > 0) {
-            $storage->saveAsOption($optionName);
-        } else {
-            $storage->saveAsOption();
-        }
 
-        $storage->save_as_file();
+    private JsonOptionAndFileStorage $storage;
+
+    public function __construct(array $items = []) {
+        if(empty($items)) {
+            error_log('LeistungsverzeichnisService: Keine Daten übergeben.');
+            $this->storage = new JsonOptionAndFileStorage([]);
+        }
+        else {
+            $this->storage = new JsonOptionAndFileStorage($items);
+        }
     }
 
-    public function register_shortcodes(array $items): bool {
+    public function save_json_and_file(string $optionName = '') {
+        if(strlen($optionName) > 0) {
+            $this->storage->saveAsOption($optionName);
+        } else {
+            $this->storage->saveAsOption();
+        }
+
+        $this->storage->save_as_file();
+    }
+
+    public function register_shortcodes(): bool {
         // Die ShortCodes zum Leistungsverzeichnis werden von der JSON-Datei geladen
         // Damit die neuen ShortCodes registriert werden, muss die JSON-Datei aktualisiert werden
         // und die ShortCodes müssen erneut registriert werden
-        $storage = new JsonOptionAndFileStorage($items);
 
-        if(!$storage->does_json_file_exists()) {
-            $storage->save_as_file();
+        if(!$this->storage->does_json_file_exists()) {
+            $this->storage->save_as_file();
         }
 
-        $result_update = $storage->update_saved_file();
+        $result_update = $this->storage->update_saved_file();
 
         if($result_update) {
             $upload_dir = wp_upload_dir();
