@@ -14,21 +14,25 @@ class ShortCodePostRenderer {
     private function renderShortcodePostCreation(array $shortcodes): string | bool {
         ob_start();
 
-        echo '<div class="form-section">';
-        echo '<h3>Beitrag für Shortcode erstellen</h3>';
-        echo '<form method="POST" action="">';
-        echo '<div class="lvz-form-row">';
-        echo '<label for="shortcode_for_post" class="lvz-form-label">Shortcode:</label>';
-        echo '<select name="selected_shortcode" id="shortcode_for_post" class="lvz-wide-select">';
+        echo '<div>';
+            echo '<h3>Beitrag für Shortcode erstellen</h3>';
+            echo '<form method="POST" action="">';
+                echo '<div class="lvz-form-row">';
+                    echo '<label for="shortcode_for_post" class="lvz-form-label">Shortcode:</label>';
+                    echo '<select name="selected_shortcode" id="shortcode_for_post" class="lvz-wide-select">';
+                        foreach ($shortcodes as $shortcode) {
+                            echo '<option value="' . esc_attr($shortcode) . '">' . esc_html($shortcode) . '</option>';
+                        }
+                    echo '</select>';
+                echo '</div>';
+                // PLATZHALTER-ROW für optische Balance
+                echo '<div class="lvz-form-row" style="opacity: 0.6;">';
+                    echo '<label class="lvz-form-label">Info:</label>';
+                    echo '<span style="font-style: italic; color: #666;" class="lvz-placeholder-span">Erstellt automatisch einen neuen Beitrag</span>';
+                echo '</div>';
 
-        foreach ($shortcodes as $shortcode) {
-            echo '<option value="' . esc_attr($shortcode) . '">' . esc_html($shortcode) . '</option>';
-        }
-        
-        echo '</select>';
-        echo '<input type="submit" name="create_post" value="Beitrag erstellen" class="button button-secondary">';
-        echo '</div>';
-        echo '</form>';
+                echo '<input type="submit" name="create_post" value="Beitrag erstellen" class="button button-secondary">';
+            echo '</form>';
         echo '</div>';
 
         return ob_get_clean();
@@ -38,31 +42,26 @@ class ShortCodePostRenderer {
         ob_start();
 
         echo '<form method="POST" action="">';
-        
         // Shortcode-Dropdown für Pairing
         echo '<div class="lvz-form-row">';
-        echo '<label for="short_code" class="lvz-form-label">Shortcode:</label>';
-        echo '<select name="short_code" id="short_code" class="lvz-wide-select">';
-        
-        foreach ($shortcodes as $short_code) {
-            echo '<option value="' . esc_attr($short_code) . '">' . esc_html($short_code) . '</option>';
-        }
-        
-        echo '</select>';
+            echo '<label for="short_code" class="lvz-form-label">Shortcode:</label>';
+            echo '<select name="short_code" id="short_code" class="lvz-wide-select">';
+            foreach ($shortcodes as $short_code) {
+                echo '<option value="' . esc_attr($short_code) . '">' . esc_html($short_code) . '</option>';
+            }
+            echo '</select>';
         echo '</div>';
 
         // Beitrag-Dropdown
         echo '<div class="lvz-form-row">';
-        echo '<label for="post" class="lvz-form-label">Beitrag:</label>';
-        echo '<select name="post" id="post" class="lvz-wide-select">';
-        
-        foreach ($posts as $post) {
-            echo '<option value="' . esc_attr($post->ID) . '">' . esc_html($post->post_title) . '</option>';
-        }
-        
-        echo '</select>';
+            echo '<label for="post" class="lvz-form-label">Beitrag:</label>';
+            echo '<select name="post" id="post" class="lvz-wide-select">';
+                foreach ($posts as $post) {
+                    echo '<option value="' . esc_attr($post->ID) . '">' . esc_html($post->post_title) . '</option>';
+                }
+            echo '</select>';
         echo '</div>';
-        echo '<input type="submit" value="Paar erstellen" name="create_pair">';
+        echo '<input type="submit" value="Paar erstellen" name="create_pair" class="button button-secondary">';
         echo '</form>';
         
         return ob_get_clean();
@@ -96,24 +95,34 @@ class ShortCodePostRenderer {
                 border: 1px solid #ddd;
                 background: #f9f9f9;
             }
+            .lvz-grid-wrapper {
+                display: grid;
+                grid-template-columns: 50% 50%;
+                gap: 10px;
+            }
+
+            @media (max-width: 768px) {
+                .lvz-grid-wrapper {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .lvz-placeholder-span {
+                width: 250px;
+                padding: 4px;
+            }
         </style>';
 
-        echo '<div>';
-        
-        // ERSTES FORMULAR: Beitrag für Shortcode erstellen
-        echo '<h2>Beitrag für Shortcode erstellen</h2>';
-        echo $this->renderShortcodePostCreation($customShortcodes);
-        
-        echo '<h2>Shortcode und Beitrag Paare einteilen</h2>';
-
-        // ZWEITES FORMULAR: Shortcode und Post paaren
-        echo '<div class="form-section">';
-        echo '<h3>Shortcode und Post paaren</h3>';
-
-        echo $this->renderShortcodePostPairer($customShortcodes, $filteredPosts);
-
-        echo '</div>';
-
+        echo '<div class="lvz-grid-wrapper">';
+            // ERSTES FORMULAR: Beitrag für Shortcode erstellen
+            echo '<div class="form-section">';
+                echo $this->renderShortcodePostCreation($customShortcodes);
+            echo '</div>';
+            // ZWEITES FORMULAR: Shortcode und Post paaren
+            echo '<div class="form-section">';
+                echo '<h3>Shortcode und Beitrag Paare einteilen</h3>';
+                echo $this->renderShortcodePostPairer($customShortcodes, $filteredPosts);
+            echo '</div>';
         echo '</div>';
 
         return ob_get_clean();
@@ -139,15 +148,15 @@ class ShortCodePostRenderer {
                 }
 
                 echo '<div class="pair-item">';
-                echo '<form method="POST" action="">';
-                echo '<div>';
-                echo '<h3>Shortcode: ' . esc_html($short_code) . '</h3>';
-                echo '<p>Beitrag: ' . esc_html($post->post_title) . '</p>';
-                echo '</div>';
-                echo '<input type="hidden" name="short_code" value="' . esc_attr($short_code) . '">';
-                echo '<input type="hidden" name="post" value="' . esc_attr($post->ID) . '">';
-                echo '<input type="submit" name="delete_pair" value="Paar löschen">';
-                echo '</form>';
+                    echo '<form method="POST" action="">';
+                        echo '<div>';
+                            echo '<h3>Shortcode: ' . esc_html($short_code) . '</h3>';
+                            echo '<p>Beitrag: ' . esc_html($post->post_title) . '</p>';
+                        echo '</div>';
+                        echo '<input type="hidden" name="short_code" value="' . esc_attr($short_code) . '">';
+                        echo '<input type="hidden" name="post" value="' . esc_attr($post->ID) . '">';
+                        echo '<input type="submit" name="delete_pair" value="Paar löschen">';
+                    echo '</form>';
                 echo '</div>';
             }
             echo '</div>';
