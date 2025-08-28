@@ -68,11 +68,11 @@ class ShortCodePostRenderer {
         return ob_get_clean();
     }
 
-    public function renderPairerComponent($short_codes, $posts): string {
+    public function renderPairerComponent($shortcodes, $posts): string {
         ob_start();
 
-        $filtered_shortcodes = $this->logic->filterAlreadyPairedShortCodes($short_codes);
-        $filtered_posts = $this->logic->filterAlreadyPairedPosts($posts);
+        $filteredShortcodes = $this->logic->filterAlreadyPairedShortCodes($shortcodes);
+        $filteredPosts = $this->logic->filterAlreadyPairedPosts($posts);
 
         echo '<style>
             .lvz-form-row {
@@ -101,7 +101,7 @@ class ShortCodePostRenderer {
         
         // ERSTES FORMULAR: Beitrag für Shortcode erstellen
         echo '<h2>Beitrag für Shortcode erstellen</h2>';
-        echo $this->renderShortcodePostCreation($filtered_shortcodes);
+        echo $this->renderShortcodePostCreation($filteredShortcodes);
         
         echo '<h2>Shortcode und Beitrag Paare einteilen</h2>';
 
@@ -109,7 +109,9 @@ class ShortCodePostRenderer {
         echo '<div class="form-section">';
         echo '<h3>Shortcode und Post paaren</h3>';
         
-        echo $this->renderShortcodePostPairer($filtered_shortcodes, $filtered_posts);
+        $customShortcodes = $this->logic->filterCustomRegisteredShortcodes($shortcodes);
+
+        echo $this->renderShortcodePostPairer($customShortcodes, $filteredPosts);
 
         echo '</div>';
 

@@ -193,4 +193,30 @@ class ShortCodePostLogic {
         error_log('Beitrag erfolgreich erstellt für Shortcode: ' . $retrived_shortcode['leistung'] . ' (ID: ' . $result . ')');
         return true;
     }
+
+
+    /**
+     * Filtert nur die eigenen registrierten Shortcodes aus den globalen WordPress Shortcodes.
+     *
+     * @param array $shortcodes Alle verfügbaren Shortcodes (optional)
+     * @return array Gefilterte Liste nur der eigenen Shortcodes
+     */
+    public function filterCustomRegisteredShortcodes(array $shortcodes = []): array {
+        global $shortcode_tags;
+        
+        if (empty($shortcode_tags)) {
+            return [];
+        }
+        
+        // Hole alle registrierten WordPress Shortcodes
+        $all_registered_shortcodes = array_keys($shortcode_tags);
+        
+        // Filtere nur deine eigenen Shortcodes (mit ShortCodeManager erstellt)
+        $shortcode_manager = new ShortCodeManager();
+        $shortcode_manager->create_short_codes_from_json();
+        $your_shortcodes = array_keys($shortcode_manager->get_prepared_short_codes());
+        
+        // Rückgabe: Nur die Shortcodes, die sowohl registriert als auch deine eigenen sind
+        return array_intersect($all_registered_shortcodes, $your_shortcodes);
+    }
 }
