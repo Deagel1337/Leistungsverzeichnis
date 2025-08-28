@@ -239,7 +239,7 @@ function renderShortcodePairerComponent() {
     $deleteHandled = $shortcodePostPairer->handleDeleteRequest();
     $insertSelectedShortcodesRequests = $shortcodePostPairer->handleInsertSelectedShortcodesRequest();
     $handleSelectedPairsRequest = $shortcodePostPairer->handleDeleteSelectedPairsRequest();
-    
+
     echo renderPluginReadme($jsonStorage);
     echo '<h1>Shortcode und Beitrag Paare</h1>';
     
@@ -254,7 +254,7 @@ function renderShortcodePairerComponent() {
     }
     // Schauen, ob die Funktion auch die short codes nutzen und wenn ja dann hier 
     echo $shortcodePostPairer->renderPairerComponent($shortcodes, $posts);
-    echo '<h2>Shortcode und Post Paare</h2>';
+    echo '<h1>Shortcode und Post Paare</h1>';
     echo $shortcodePostPairer->renderShortcodeInsertion();
 
     return ob_get_clean();

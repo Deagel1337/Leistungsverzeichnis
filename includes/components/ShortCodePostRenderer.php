@@ -210,8 +210,8 @@ class ShortcodePostRenderer {
                 // Top-Leiste: Suche + Bulk-Button
                 echo '<div class="lvz-tools">
                         <input type="search" class="lvz-search" id="lvz-search" placeholder="Suchen… (Shortcode oder Titel)">
-                        <button type="button" id="lvz-select-all">Alle auswählen</button>
-                        <button type="button" id="lvz-select-none">Auswahl leeren</button>
+                        <button type="button" id="lvz-select-all" class="button button-primary">Alle auswählen</button>
+                        <button type="button" id="lvz-select-none" class="button button-secondary">Auswahl leeren</button>
                     </div>';
 
                 // ✅ EIN EINZIGES FORMULAR für alles
@@ -251,16 +251,16 @@ class ShortcodePostRenderer {
                             <td>'. esc_html($title) .' <span class="lvz-muted">#'. (int)$post->ID .'</span></td>
                             <td>
                                 <div class="lvz-row-actions">
-                                    <button type="button" class="lvz-copy" data-copy="['. esc_attr($shortcode) .']">Kopieren</button>
+                                    <button type="button" class="lvz-copy button button-secondary" data-copy="['. esc_attr($shortcode) .']">Kopieren</button>
                                     <form method="POST" action="" class="action-form">
                                         <input type="hidden" name="shortcode" value="'. esc_attr($shortcode) .'">
                                         <input type="hidden" name="post" value="'. esc_attr($post->ID) .'">
-                                        <button type="submit" name="insert_shortcode" value="1">Einfügen</button>
+                                        <button type="submit" name="insert_shortcode" class="button button-secondary" value="1">Einfügen</button>
                                     </form>
                                     <a href="'. esc_url(get_edit_post_link($post->ID, '')) .'" target="_blank" rel="noopener">Beitrag öffnen</a>
                                     <form method="POST" action="" class="action-form">
                                         <input type="hidden" name="shortcode" value="'. esc_attr($shortcode) .'">
-                                        <button type="submit" name="delete_pair" value="1" class="delete-btn" onclick="return confirm(\'Paar \\\''. esc_js($shortcode) .'\\\' wirklich löschen?\')">Löschen</button>
+                                        <button type="submit" name="delete_pair" value="1" class="button-link-delete" onclick="return confirm(\'Paar \\\''. esc_js($shortcode) .'\\\' wirklich löschen?\')">Löschen</button>
                                     </form>
                                 </div>
                             </td>
@@ -270,10 +270,9 @@ class ShortcodePostRenderer {
                 echo    '</tbody>
                     </table>';
 
-                // ✅ Bulk-Submit Buttons IM SELBEN FORMULAR
                 echo '<div style="margin-top: 15px; display: flex; gap: 10px;">
-                        <button type="submit" class="lvz-button" name="insert_selected_shortcodes" value="1">Ausgewählte Shortcodes einfügen</button>
-                        <button type="submit" class="lvz-button delete-btn" name="delete_selected_pairs" value="1" 
+                        <button type="submit" class="lvz-button button button-primary" name="insert_selected_shortcodes" value="1">Ausgewählte Shortcodes einfügen</button>
+                        <button type="submit" class="lvz-button button button-link-delete" name="delete_selected_pairs" value="1" 
                                 onclick="
                                     const checkedBoxes = document.querySelectorAll(\'input[name=\\\'lvz_items[]\\\']:checked\');
                                     if (checkedBoxes.length === 0) {
@@ -288,7 +287,6 @@ class ShortcodePostRenderer {
 
                 echo '</form>';
 
-                // JavaScript für Funktionalität
                 echo '<script>
                 (function(){
                 const q = document.getElementById("lvz-search");
