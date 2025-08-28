@@ -77,7 +77,7 @@ function render_short_code_pairer_component() {
     $pair_handled = $short_code_post_pairer->handle_pair_request();
     $all_pair_handled = $short_code_post_pairer->handle_all_pair_request();
     $insert_handled = $short_code_post_pairer->handle_insert_shortcode_request();
-    $delete_handled = $short_code_post_pairer->handle_delete_request(); // <-- Füge diese Zeile hinzu
+    $delete_handled = $short_code_post_pairer->handle_delete_request();
     
     // Nachrichten anzeigen
     $messages = $short_code_post_pairer->get_messages();
@@ -88,11 +88,8 @@ function render_short_code_pairer_component() {
         }
     }
     
-    echo '<p>Hier können Sie Shortcodes und Beiträge paaren.</p>';
     echo $short_code_post_pairer->render_short_code_post_pairer_component($short_codes, $posts);
-    echo '<h2>Aktuelle Paare</h2>';
-    echo $short_code_post_pairer->render_short_code_post_pair();
-    echo '<h2>ShortCode in Post rendern</h2>';
+    echo '<h2>Shortcode und Post Paare</h2>';
     echo $short_code_post_pairer->render_shortcode_insertion();
 
     return ob_get_clean();
