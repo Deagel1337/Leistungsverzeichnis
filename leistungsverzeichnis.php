@@ -31,8 +31,8 @@ require_once MSI_PLUGIN_DIR . 'includes/api/RestRoutes.php';
 // und sie werden in der Reihenfolge registriert, in der sie gefunden werden
 
 add_action('init', function() {
-    $upload_dir = wp_upload_dir();
-    $file_path = trailingslashit($upload_dir['basedir']) . 'leistungsverzeichnis/leistungsverzeichnis.json';
+    $uploadDir = wp_upload_dir();
+    $file_path = trailingslashit($uploadDir['basedir']) . 'leistungsverzeichnis/leistungsverzeichnis.json';
 
     if (file_exists($file_path)) {
         $shortcode_manager = new \Yehor\Leistungsverzeichnis\shortcode\ShortcodeManager($file_path);

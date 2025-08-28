@@ -5,7 +5,7 @@ function wporg_settings_init() {
     add_settings_section(
         'wporg_leistungsverzeichnis',
         __('Leistungsverzeichnis - History', 'wporg'),
-        'wporg_section_leistungsverzeichnis_callback',
+        'wporgSectionLZVCallback',
         'wporg'
     );
 }

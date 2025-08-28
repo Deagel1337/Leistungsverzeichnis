@@ -8,8 +8,8 @@ class ShortcodeManager
 
     public function __construct(string $filePath = "") {
         if(empty($filePath)) {
-            $upload_dir = wp_upload_dir();
-            $filePath = trailingslashit($upload_dir['basedir']) . 'leistungsverzeichnis/leistungsverzeichnis.json';
+            $uploadDir = wp_upload_dir();
+            $filePath = trailingslashit($uploadDir['basedir']) . 'leistungsverzeichnis/leistungsverzeichnis.json';
         }
 
         $this->savedJson = $this->loadJsonFromFile($filePath);

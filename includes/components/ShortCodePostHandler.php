@@ -17,10 +17,10 @@ class ShortcodePostHandler {
     public function handlePairRequest(): bool {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_pair'])) {
             $shortcode = sanitize_text_field($_POST['shortcode']);
-            $post_id = intval($_POST['post']);
+            $postId = intval($_POST['post']);
 
-            if ($shortcode && $post_id) {
-                if ($this->logic->pairShortCodeAndPost($shortcode, $post_id)) {
+            if ($shortcode && $postId) {
+                if ($this->logic->pairShortCodeAndPost($shortcode, $postId)) {
                     $this->messages[] = [
                         'type' => 'success',
                         'content' => 'Das Paar wurde erfolgreich erstellt.'
@@ -73,13 +73,13 @@ class ShortcodePostHandler {
     public function handleInsertShortcodeRequest(): bool {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['insert_shortcode'])) {
             $shortcode = sanitize_text_field($_POST['shortcode']);
-            $shortcode_post_pair = $this->logic->getShortCodePostPair($shortcode);
-            $post_id = intval($_POST['post']);
-            $post = get_post($post_id);
+            $shortcodePostPair = $this->logic->getShortCodePostPair($shortcode);
+            $postId = intval($_POST['post']);
+            $post = get_post($postId);
 
-            if ($shortcode && $post && $shortcode_post_pair) {
-                if (!$this->logic->checkIfShortcodeIsInserted($shortcode_post_pair)) {
-                    if ($this->logic->insertShortCodeIntoPost($shortcode_post_pair)) {
+            if ($shortcode && $post && $shortcodePostPair) {
+                if (!$this->logic->checkIfShortcodeIsInserted($shortcodePostPair)) {
+                    if ($this->logic->insertShortCodeIntoPost($shortcodePostPair)) {
                         $this->messages[] = [
                             'type' => 'success',
                             'content' => 'Shortcode erfolgreich eingefügt.'

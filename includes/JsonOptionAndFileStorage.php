@@ -134,8 +134,8 @@ class JsonOptionAndFileStorage {
      * @return bool|string Pfad zur Datei bei Erfolg, false bei Fehlern
      */
     public function save_as_file(string $filename = 'leistungsverzeichnis.json'): bool | string {
-        $upload_dir = wp_upload_dir();
-        $base_dir = trailingslashit($upload_dir['basedir']) . 'leistungsverzeichnis/';
+        $uploadDir = wp_upload_dir();
+        $base_dir = trailingslashit($uploadDir['basedir']) . 'leistungsverzeichnis/';
 
         if(!file_exists($base_dir)) {
             wp_mkdir_p($base_dir);
@@ -157,8 +157,8 @@ class JsonOptionAndFileStorage {
      * @return bool true bei Erfolg, false bei Fehlern
      */
     public function update_saved_file(string $filename = 'leistungsverzeichnis.json'): bool {
-        $upload_dir = wp_upload_dir();
-        $base_dir = trailingslashit($upload_dir['basedir']) . 'leistungsverzeichnis/';
+        $uploadDir = wp_upload_dir();
+        $base_dir = trailingslashit($uploadDir['basedir']) . 'leistungsverzeichnis/';
 
         if(!file_exists($base_dir)) {
             wp_mkdir_p($base_dir);
@@ -204,8 +204,8 @@ class JsonOptionAndFileStorage {
     }
 
     public function does_json_file_exists(string $file_path = 'leistungsverzeichnis.json'): bool {
-        $upload_dir = wp_upload_dir();
-        $base_dir = trailingslashit($upload_dir['basedir']) . 'leistungsverzeichnis/';
+        $uploadDir = wp_upload_dir();
+        $base_dir = trailingslashit($uploadDir['basedir']) . 'leistungsverzeichnis/';
         $file_path = $base_dir . sanitize_file_name($file_path);
 
         return file_exists($file_path);

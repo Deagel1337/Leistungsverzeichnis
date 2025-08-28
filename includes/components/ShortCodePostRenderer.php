@@ -281,7 +281,7 @@ class ShortcodePostRenderer {
                     <button type="submit" class="lvz-button delete-btn" name="delete_selected_pairs" value="1" onclick="return confirm(\'Ausgewählte Paare wirklich löschen?\')">Ausgewählte Paare löschen</button>
                 </form>';
 
-            // JavaScript bleibt gleich...
+            // JavaScript für Funktionalität
             echo '<script>
             (function(){
             const q = document.getElementById("lvz-search");

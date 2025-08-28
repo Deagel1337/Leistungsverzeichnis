@@ -40,8 +40,8 @@ class LeistungsverzeichnisService {
         $result_update = $this->storage->update_saved_file();
 
         if($result_update) {
-            $upload_dir = wp_upload_dir();
-            $file_path = trailingslashit($upload_dir['basedir']) . 'leistungsverzeichnis/leistungsverzeichnis.json';
+            $uploadDir = wp_upload_dir();
+            $file_path = trailingslashit($uploadDir['basedir']) . 'leistungsverzeichnis/leistungsverzeichnis.json';
             $shortcode_manager = new ShortcodeManager($file_path);
             $shortcode_manager->createShortcodesFromJson();
             $result_shortcode_register = $shortcode_manager->registerShortcodes();

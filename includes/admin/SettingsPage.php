@@ -7,8 +7,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Sektionen
-
-function wporg_section_leistungsverzeichnis_callback($args) {
+function wporgSectionLZVCallback($args) {
     ?>
     <p id="<?php echo esc_attr($args['id']); ?>">
         <?php esc_html_e('Leistungsverzeichnis Versionen', 'wporg'); ?>
@@ -18,7 +17,7 @@ function wporg_section_leistungsverzeichnis_callback($args) {
 
 // Feld-Callbacks
 // Die Vorschau zu den Shortcodes wird hier angezeigt
-function wporg_field_leistungsverzeichnis_cb($args) {
+function wporgFieldLZVCb($args) {
     $items = get_option('leistungsverzeichnis_json', []);
     
     if (!empty($items)) {
@@ -46,13 +45,13 @@ add_action('admin_menu', function () {
         'Leistungsverzeichnis',
         'manage_options',
         'wporg',
-        __NAMESPACE__ . '\\wporg_options_page_html'
+        __NAMESPACE__ . '\\wporgOptionsPageRender'
     );
 });
 
 // Optionsseite-HTML
 // Hier wird die ganze Seite gerendert
-function wporg_options_page_html() {
+function wporgOptionsPageRender() {
     if (!current_user_can('manage_options')) {
         return;
     }
@@ -76,7 +75,7 @@ function wporg_options_page_html() {
     <?php
 }
 
-function render_registered_short_codes() {
+function renderRegisteredShortcodes() {
     $short_codes = array_keys($GLOBALS['shortcode_tags']);
 
     echo '<div class="shortcode-list">';
@@ -89,15 +88,15 @@ function render_registered_short_codes() {
     echo '</div>';
 }
 
-function render_leistungsverzeichnis_categories() {
-    $categories = get_leistungsverzeichnis_categories();
+function renderLZVCategories() {
+    $categories = getLZVCategories();
 
     if (!empty($categories)) {
         echo '<div class="leistungsverzeichnis-categories">';
         echo '<ul style="list-style: none; padding-left: 0;">';
 
-        foreach ($categories as $category_name) {
-            echo '<li>' . esc_html($category_name) . '</li>';
+        foreach ($categories as $categoryName) {
+            echo '<li>' . esc_html($categoryName) . '</li>';
         }
 
         echo '</ul>';
@@ -108,7 +107,7 @@ function render_leistungsverzeichnis_categories() {
 }
 
 
-function get_leistungsverzeichnis_categories(): array {
+function getLZVCategories(): array {
     $args = array(
         'taxonomy'     => 'category',
         'hide_empty'   => false,
@@ -116,12 +115,12 @@ function get_leistungsverzeichnis_categories(): array {
         'parent'       => 0, // nur Oberkategorien zuerst holen
     );
 
-    $top_categories = get_categories($args);
-    $category_names = [];
+    $topCategories = get_categories($args);
+    $categoryNames = [];
 
-    foreach ( $top_categories as $top_cat ) {
+    foreach ( $topCategories as $top_cat ) {
         // Oberkategorie hinzufügen
-        $category_names[] = $top_cat->name;
+        $categoryNames[] = $top_cat->name;
 
         // Unterkategorien holen
         $child_args = array(
@@ -133,18 +132,18 @@ function get_leistungsverzeichnis_categories(): array {
         $child_categories = get_categories($child_args);
 
         foreach ( $child_categories as $child_cat ) {
-            $category_names[] = '– ' . $child_cat->name;
+            $categoryNames[] = '– ' . $child_cat->name;
         }
     }
 
-    return $category_names;
+    return $categoryNames;
 }
 
-function get_leistungen_subcategories(): array {
+function getLZVSubcategories(): array {
     // Hole die Kategorie "Leistungen" anhand ihres Namens
-    $leistungen_category = get_category_by_slug('leistungen');
+    $lzvCategory = get_category_by_slug('leistungen');
 
-    if (!$leistungen_category) {
+    if (!$lzvCategory) {
         return []; // Falls die Kategorie nicht existiert, gib ein leeres Array zurück
     }
 
@@ -152,18 +151,18 @@ function get_leistungen_subcategories(): array {
     $args = [
         'taxonomy'   => 'category',
         'hide_empty' => false,
-        'parent'     => $leistungen_category->term_id, // Setze die parent-ID auf die ID von "Leistungen"
+        'parent'     => $lzvCategory->term_id, // Setze die parent-ID auf die ID von "Leistungen"
     ];
 
     $subcategories = get_categories($args);
 
     // Extrahiere die Namen der Unterkategorien
-    $subcategory_names = [];
+    $subcategoryNames = [];
     foreach ($subcategories as $subcategory) {
-        $subcategory_names[] = $subcategory->name;
+        $subcategoryNames[] = $subcategory->name;
     }
 
-    return $subcategory_names;
+    return $subcategoryNames;
 }
 
 function get_all_leistungen_posts(): array {
