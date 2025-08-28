@@ -63,7 +63,7 @@ function getShortcodes(): array {
 function renderPluginReadme(JsonOptionAndFileStorage $jsonStorage) {
     $hasJsonData = !empty($jsonStorage->getCurrentJson());
     $shortcodeCount = count(ShortcodePostLogic::filterCustomRegisteredShortcodes());
-    $permalinkStructure = get_option('permalinkStructure');
+    $permalinkStructure = get_option('permalink_structure');
 
     ob_start();
 
@@ -221,7 +221,7 @@ function renderPluginReadme(JsonOptionAndFileStorage $jsonStorage) {
     return ob_get_clean();
 }
 
-function render_short_code_pairer_component() {
+function renderShortcodePairerComponent() {
     ob_start();
     $shortcodes = getShortcodes();
     $jsonStorage = new JsonOptionAndFileStorage();
@@ -231,17 +231,19 @@ function render_short_code_pairer_component() {
     ]);
     // Handler ausführen
     $shortcodePostPairer = new ShortcodePostsPairer($jsonStorage, $posts, $shortcodes, 'short_code_pairs');
-    $postHandled = $shortcodePostPairer->handle_post_request();
-    $pairHandled = $shortcodePostPairer->handle_pair_request();
-    $allPairHandled = $shortcodePostPairer->handle_all_pair_request();
-    $insertHandled = $shortcodePostPairer->handle_insert_shortcode_request();
-    $deleteHandled = $shortcodePostPairer->handle_delete_request();
+    // TODO: Alle Handler zusammenfassen
+    $postHandled = $shortcodePostPairer->handlePostRequest();
+    $pairHandled = $shortcodePostPairer->handlePairRequest();
+    $allPairHandled = $shortcodePostPairer->handleAllPairRequest();
+    $insertHandled = $shortcodePostPairer->handleInsertShortcodeRequest();
+    $deleteHandled = $shortcodePostPairer->handleDeleteRequest();
 
     echo renderPluginReadme($jsonStorage);
     echo '<h1>Shortcode und Beitrag Paare</h1>';
     
     // Nachrichten anzeigen
-    $messages = $shortcodePostPairer->get_messages();
+    $messages = $shortcodePostPairer->getMessages();
+
     if (!empty($messages)) {
         foreach ($messages as $message) {
             $class = $message['type'] === 'error' ? 'notice-error' : 'notice-success';

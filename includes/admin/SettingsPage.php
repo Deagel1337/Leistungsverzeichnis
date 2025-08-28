@@ -69,7 +69,7 @@ function wporgOptionsPageRender() {
                 echo '<div class="notice notice-success"><p>Paar wurde erfolgreich gelöscht.</p></div>';
             }
 
-            echo render_short_code_pairer_component();
+            echo renderShortcodePairerComponent();
         ?>
     </div>
     <?php

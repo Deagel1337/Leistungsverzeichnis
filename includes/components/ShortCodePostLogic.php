@@ -20,22 +20,22 @@ class ShortcodePostLogic {
                 'shortcode' => $shortcode,
                 'post_id' => $postId,
             ];
-            $this->jsonStorage->save_short_code_and_post_pair($shortcodePostPair, $this->optionName);
+            $this->jsonStorage->saveShortcodePostPair($shortcodePostPair, $this->optionName);
             return true;
         }
         return false;
     }
 
     public function unpairShortCodeAndPost($shortcode): bool {
-        return $this->jsonStorage->deleteShortcode_post_pair($shortcode, $this->optionName);
+        return $this->jsonStorage->deleteShortcodePostPair($shortcode, $this->optionName);
     }
 
     public function getShortCodePostPair($shortcode): array | null {
-        return $this->jsonStorage->get_short_code_pair($shortcode, $this->optionName);
+        return $this->jsonStorage->getShortcodePair($shortcode, $this->optionName);
     }
 
     public function getAllPairs(): array {
-        return $this->jsonStorage->get_all_short_code_post_pairs($this->optionName);
+        return $this->jsonStorage->getAllShortCodePostPairs($this->optionName);
     }
 
     public function filterAlreadyPairedShortCodes($shortcodes): array {

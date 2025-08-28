@@ -68,7 +68,7 @@ class JsonOptionAndFileStorage {
      * @param string $optionName Name der Option, die den JSON-Inhalt speichert
      * @return bool true bei Erfolg, false bei Fehlern
      */
-    public function save_short_code_and_post_pair($short_code_post_pair, $optionName = 'leistungsverzeichnis_json'): bool {
+    public function saveShortcodePostPair($short_code_post_pair, $optionName = 'leistungsverzeichnis_json'): bool {
         $existing = get_option($optionName, []);
         $existing[] = $short_code_post_pair;
         return update_option($optionName, $existing);
@@ -81,7 +81,7 @@ class JsonOptionAndFileStorage {
      * @param string $optionName Name der Option, die den JSON-Inhalt speichert
      * @return array|null Das Shortcode-Post-Paar oder null, wenn nicht gefunden
      */
-    public function get_short_code_pair($shortcode, $optionName = 'leistungsverzeichnis_json'): array | null {
+    public function getShortcodePair($shortcode, $optionName = 'leistungsverzeichnis_json'): array | null {
         $existing = get_option($optionName, []);
         foreach ($existing as $pair) {
             if ($pair['shortcode'] === $shortcode) {
@@ -98,7 +98,7 @@ class JsonOptionAndFileStorage {
      * @param string $optionName Name der Option, die den JSON-Inhalt speichert
      * @return bool true bei Erfolg, false bei Fehlern
      */
-    public function deleteShortcode_post_pair($shortcode, $optionName = 'leistungsverzeichnis_json'): bool {
+    public function deleteShortcodePostPair($shortcode, $optionName = 'leistungsverzeichnis_json'): bool {
         $existing = get_option($optionName, []);
     
         foreach ($existing as $key => $pair) {
@@ -125,7 +125,7 @@ class JsonOptionAndFileStorage {
      * @param string $optionName Name der Option, die den JSON-Inhalt speichert
      * @return array Array mit allen Shortcode-Post-Paaren
      */
-    public function get_all_short_code_post_pairs($optionName = 'leistungsverzeichnis_json'): array {
+    public function getAllShortCodePostPairs($optionName = 'leistungsverzeichnis_json'): array {
         return get_option($optionName, []);
     }
 
