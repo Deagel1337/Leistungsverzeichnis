@@ -6,42 +6,42 @@ use Yehor\Leistungsverzeichnis\JsonOptionAndFileStorage;
 use Yehor\Leistungsverzeichnis\shortcode\ShortcodeManager;
 
 class ShortcodePostLogic {
-    private $json_storage;
+    private $jsonStorage;
     private $optionName;
 
-    public function __construct(JsonOptionAndFileStorage $json_storage, $optionName) {
-        $this->json_storage = $json_storage;
+    public function __construct(JsonOptionAndFileStorage $jsonStorage, $optionName) {
+        $this->jsonStorage = $jsonStorage;
         $this->optionName = $optionName;
     }
 
-    public function pairShortCodeAndPost($shortcode, $post_id): bool {
-        if ($shortcode && $post_id) {
-            $short_code_post_pair = [
+    public function pairShortCodeAndPost($shortcode, $postId): bool {
+        if ($shortcode && $postId) {
+            $shortcodePostPair = [
                 'shortcode' => $shortcode,
-                'post_id' => $post_id,
+                'post_id' => $postId,
             ];
-            $this->json_storage->save_short_code_and_post_pair($short_code_post_pair, $this->optionName);
+            $this->jsonStorage->save_short_code_and_post_pair($shortcodePostPair, $this->optionName);
             return true;
         }
         return false;
     }
 
     public function unpairShortCodeAndPost($shortcode): bool {
-        return $this->json_storage->deleteShortcode_post_pair($shortcode, $this->optionName);
+        return $this->jsonStorage->deleteShortcode_post_pair($shortcode, $this->optionName);
     }
 
     public function getShortCodePostPair($shortcode): array | null {
-        return $this->json_storage->get_short_code_pair($shortcode, $this->optionName);
+        return $this->jsonStorage->get_short_code_pair($shortcode, $this->optionName);
     }
 
     public function getAllPairs(): array {
-        return $this->json_storage->get_all_short_code_post_pairs($this->optionName);
+        return $this->jsonStorage->get_all_short_code_post_pairs($this->optionName);
     }
 
-    public function filterAlreadyPairedShortCodes($short_codes): array {
-        $paired_short_codes = array_column($this->getAllPairs(), 'shortcode');
-        return array_filter($short_codes, function($shortcode) use ($paired_short_codes) {
-            return !in_array($shortcode, $paired_short_codes);
+    public function filterAlreadyPairedShortCodes($shortcodes): array {
+        $pairedShortCodes = array_column($this->getAllPairs(), 'shortcode');
+        return array_filter($shortcodes, function($shortcode) use ($pairedShortCodes) {
+            return !in_array($shortcode, $pairedShortCodes);
         });
     }
 
@@ -56,53 +56,53 @@ class ShortcodePostLogic {
         });
     }
 
-    public function insertShortCodeIntoPost($short_code_post_pair): bool {
-        $post_id = $short_code_post_pair['post_id'];
-        $post = get_post($post_id);
+    public function insertShortCodeIntoPost($shortcodePostPair): bool {
+        $postId = $shortcodePostPair['post_id'];
+        $post = get_post($postId);
 
         if($post) {
-            if (!$this->checkIfShortcodeIsInserted($short_code_post_pair)) {
-                $post->post_content .= "\n[" . $short_code_post_pair['shortcode'] . "]";
+            if (!$this->checkIfShortcodeIsInserted($shortcodePostPair)) {
+                $post->post_content .= "\n[" . $shortcodePostPair['shortcode'] . "]";
                 return (bool) wp_update_post($post);
             }
         }
         return false;
     }
 
-    public function checkIfShortcodeIsInserted($short_code_post_pair): bool {
-        $post_id = $short_code_post_pair['post_id'];
-        $post = get_post($post_id);
+    public function checkIfShortcodeIsInserted($shortcodePostPair): bool {
+        $postId = $shortcodePostPair['post_id'];
+        $post = get_post($postId);
 
         if ($post) {
-            return strpos($post->post_content, $short_code_post_pair['shortcode']) !== false;
+            return strpos($post->post_content, $shortcodePostPair['shortcode']) !== false;
         }
         return false;
     }
 
-    public function removeShortcodeFromPost($short_code_post_pair): bool {
-        $post_id = $short_code_post_pair['post_id'];
-        $post = get_post($post_id);
+    public function removeShortcodeFromPost($shortcodePostPair): bool {
+        $postId = $shortcodePostPair['post_id'];
+        $post = get_post($postId);
 
         if ($post) {
-            $post->post_content = str_replace($short_code_post_pair['shortcode'], '', $post->post_content);
+            $post->post_content = str_replace($shortcodePostPair['shortcode'], '', $post->post_content);
             return (bool) wp_update_post($post);
         }
         return false;
     }
 
     public function insertAllShortcodes(): array {
-        $all_pairs = $this->getAllPairs();
+        $allPairs = $this->getAllPairs();
         $success = [];
         $already = [];
         $failed = [];
 
-        foreach ($all_pairs as $pair) {
-            $post_id = $pair['post_id'];
+        foreach ($allPairs as $pair) {
+            $postId = $pair['post_id'];
             $shortcode = $pair['shortcode'];
-            $post = get_post($post_id);
+            $post = get_post($postId);
 
             if (!$post) {
-                $failed[] = $shortcode . ' → ' . $post_id . ' (Beitrag nicht gefunden)';
+                $failed[] = $shortcode . ' → ' . $postId . ' (Beitrag nicht gefunden)';
                 continue;
             }
 
@@ -143,54 +143,54 @@ class ShortcodePostLogic {
     }
 
     public function createPostForShortcode($shortcode): bool {
-        $shortcode_manager = new ShortcodeManager();
-        $register_result = $shortcode_manager->createShortcodesFromJson();
+        $shortcodeManager = new ShortcodeManager();
+        $registerResult = $shortcodeManager->createShortcodesFromJson();
 
-        if(!$register_result) {
+        if(!$registerResult) {
             error_log('Fehler beim Registrieren des Shortcodes: ' . $shortcode);
             return false;
         }
 
-        $retrived_shortcode = $shortcode_manager->getShortcode($shortcode);
+        $retrivedShortcode = $shortcodeManager->getShortcode($shortcode);
 
-        error_log('Retrived Shortcode: ' . print_r($retrived_shortcode, true));
+        error_log('Retrived Shortcode: ' . print_r($retrivedShortcode, true));
 
         // Einfügen des Shortcodes
-        $shortcode_content = function($shortcode_data) {
+        $shortcodeContent = function($shortcodeData) {
             ob_start();
             echo '<div class="modul-box">
-                    <h3>' . esc_html($shortcode_data['leistung']) . '</h3>
-                    <p><strong>Aktionen:</strong> ' . esc_html($shortcode_data['aktionen']) . '</p>
-                    <p><strong>Leistung enthalten:</strong> ' . ($shortcode_data['enthalten'] ? 'Ja' : 'Nein') . '</p>
-                    <p><strong>Schnittstelle:</strong> ' . esc_html($shortcode_data['schnittstelle']) . '</p>
-                    <p><strong>Modul:</strong> ' . esc_html($shortcode_data['modul']) . '</p>
+                    <h3>' . esc_html($shortcodeData['leistung']) . '</h3>
+                    <p><strong>Aktionen:</strong> ' . esc_html($shortcodeData['aktionen']) . '</p>
+                    <p><strong>Leistung enthalten:</strong> ' . ($shortcodeData['enthalten'] ? 'Ja' : 'Nein') . '</p>
+                    <p><strong>Schnittstelle:</strong> ' . esc_html($shortcodeData['schnittstelle']) . '</p>
+                    <p><strong>Modul:</strong> ' . esc_html($shortcodeData['modul']) . '</p>
                 </div>';
             return ob_get_clean();
         };
 
-        if (!$retrived_shortcode) {
+        if (!$retrivedShortcode) {
             error_log('Shortcode nicht gefunden: ' . $shortcode);
             return false;
         }
 
         $result = wp_insert_post([
-            'post_title' => $retrived_shortcode['leistung'],
-            'post_content' => $shortcode_content($retrived_shortcode),
+            'post_title' => $retrivedShortcode['leistung'],
+            'post_content' => $shortcodeContent($retrivedShortcode),
             'post_status' => 'publish',
             'post_type' => 'post',
             'meta_input' => [
                 'shortcode_name' => $shortcode,
-                'schnittstelle' => $retrived_shortcode['schnittstelle'],
-                'modul' => $retrived_shortcode['modul'],
+                'schnittstelle' => $retrivedShortcode['schnittstelle'],
+                'modul' => $retrivedShortcode['modul'],
             ]
         ]);
 
         if(is_wp_error($result) || $result === 0) {
-            error_log('Fehler beim Erstellen des Beitrags für Shortcode: ' . $retrived_shortcode['leistung']);
+            error_log('Fehler beim Erstellen des Beitrags für Shortcode: ' . $retrivedShortcode['leistung']);
             return false;
         }
 
-        error_log('Beitrag erfolgreich erstellt für Shortcode: ' . $retrived_shortcode['leistung'] . ' (ID: ' . $result . ')');
+        error_log('Beitrag erfolgreich erstellt für Shortcode: ' . $retrivedShortcode['leistung'] . ' (ID: ' . $result . ')');
         return true;
     }
 
@@ -209,14 +209,14 @@ class ShortcodePostLogic {
         }
         
         // Hole alle registrierten WordPress Shortcodes
-        $all_registered_shortcodes = array_keys($shortcode_tags);
+        $allRegisteredShortcodes = array_keys($shortcode_tags);
         
         // Filtere nur deine eigenen Shortcodes (mit ShortcodeManager erstellt)
-        $shortcode_manager = new ShortcodeManager();
-        $shortcode_manager->createShortcodesFromJson();
-        $your_shortcodes = array_keys($shortcode_manager->getPreparedShortcodes());
+        $shortcodeManager = new ShortcodeManager();
+        $shortcodeManager->createShortcodesFromJson();
+        $yourShortcodes = array_keys($shortcodeManager->getPreparedShortcodes());
         
         // Rückgabe: Nur die Shortcodes, die sowohl registriert als auch deine eigenen sind
-        return array_intersect($all_registered_shortcodes, $your_shortcodes);
+        return array_intersect($allRegisteredShortcodes, $yourShortcodes);
     }
 }

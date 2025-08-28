@@ -55,15 +55,15 @@ add_action('admin_head', function () {
 });
 
 // Funktion zum Abrufen der registrierten Shortcodes
-function get_short_codes(): array {
+function getShortcodes(): array {
     global $shortcode_tags; // WordPress speichert alle registrierten Shortcodes in dieser globalen Variable
     return array_keys($shortcode_tags); // Gibt die Namen aller registrierten Shortcodes zurück
 }
 
 function renderPluginReadme(JsonOptionAndFileStorage $jsonStorage) {
-    $has_json_data = !empty($jsonStorage->getCurrentJson());
-    $shortcode_count = count(ShortcodePostLogic::filterCustomRegisteredShortcodes());
-    $permalink_structure = get_option('permalink_structure');
+    $hasJsonData = !empty($jsonStorage->getCurrentJson());
+    $shortcodeCount = count(ShortcodePostLogic::filterCustomRegisteredShortcodes());
+    $permalinkStructure = get_option('permalinkStructure');
 
     ob_start();
 
@@ -162,17 +162,17 @@ function renderPluginReadme(JsonOptionAndFileStorage $jsonStorage) {
             <ul>
                 <li>
                     <strong>Permalink-Struktur:</strong> WordPress-Einstellungen → Permalinks → "Beitragsname" aktiviert
-                    <span class="requirement-status ' . ($permalink_structure ? 'status-ok">✓ Aktiv' : 'status-error">✗ Nicht aktiv') . '</span>
+                    <span class="requirement-status ' . ($permalinkStructure ? 'status-ok">✓ Aktiv' : 'status-error">✗ Nicht aktiv') . '</span>
                     <div class="requirement-details">Wird benötigt für SEO-freundliche URLs der erstellten Beiträge</div>
                 </li>
                 <li>
                     <strong>JSON-Daten:</strong> Gültige Shortcode-Definitionen in JSON-Format verfügbar
-                    <span class="requirement-status ' . ($has_json_data ? 'status-ok">✓ Verfügbar' : 'status-error">✗ Keine Daten') . '</span>
+                    <span class="requirement-status ' . ($hasJsonData ? 'status-ok">✓ Verfügbar' : 'status-error">✗ Keine Daten') . '</span>
                     <div class="requirement-details">Quelle für Shortcode-Metadaten (schnittstelle, modul, leistung, etc.)</div>
                 </li>
                 <li>
                     <strong>Registrierte Shortcodes:</strong> Shortcodes erfolgreich in WordPress registriert
-                    <span class="requirement-status ' . ($shortcode_count > 0 ? 'status-ok">✓ ' . $shortcode_count . ' gefunden' : 'status-error">✗ Keine gefunden') . '</span>
+                    <span class="requirement-status ' . ($shortcodeCount > 0 ? 'status-ok">✓ ' . $shortcodeCount . ' gefunden' : 'status-error">✗ Keine gefunden') . '</span>
                     <div class="requirement-details">Shortcodes müssen vor dem Pairing registriert werden</div>
                 </li>
                 <li>
@@ -223,25 +223,25 @@ function renderPluginReadme(JsonOptionAndFileStorage $jsonStorage) {
 
 function render_short_code_pairer_component() {
     ob_start();
-    $short_codes = get_short_codes();
+    $shortcodes = getShortcodes();
     $jsonStorage = new JsonOptionAndFileStorage();
     $posts = get_posts([
         'post_type'      => 'post',
         'posts_per_page' => -1,
     ]);
     // Handler ausführen
-    $short_code_post_pairer = new ShortcodePostsPairer($jsonStorage, $posts, $short_codes, 'short_code_pairs');
-    $post_handled = $short_code_post_pairer->handle_post_request();
-    $pair_handled = $short_code_post_pairer->handle_pair_request();
-    $all_pair_handled = $short_code_post_pairer->handle_all_pair_request();
-    $insert_handled = $short_code_post_pairer->handle_insert_shortcode_request();
-    $delete_handled = $short_code_post_pairer->handle_delete_request();
+    $shortcodePostPairer = new ShortcodePostsPairer($jsonStorage, $posts, $shortcodes, 'short_code_pairs');
+    $postHandled = $shortcodePostPairer->handle_post_request();
+    $pairHandled = $shortcodePostPairer->handle_pair_request();
+    $allPairHandled = $shortcodePostPairer->handle_all_pair_request();
+    $insertHandled = $shortcodePostPairer->handle_insert_shortcode_request();
+    $deleteHandled = $shortcodePostPairer->handle_delete_request();
 
     echo renderPluginReadme($jsonStorage);
     echo '<h1>Shortcode und Beitrag Paare</h1>';
     
     // Nachrichten anzeigen
-    $messages = $short_code_post_pairer->get_messages();
+    $messages = $shortcodePostPairer->get_messages();
     if (!empty($messages)) {
         foreach ($messages as $message) {
             $class = $message['type'] === 'error' ? 'notice-error' : 'notice-success';
@@ -249,9 +249,9 @@ function render_short_code_pairer_component() {
         }
     }
     // Schauen, ob die Funktion auch die short codes nutzen und wenn ja dann hier 
-    echo $short_code_post_pairer->render_short_code_post_pairer_component($short_codes, $posts);
+    echo $shortcodePostPairer->renderShortCodePostPairerComponent($shortcodes, $posts);
     echo '<h2>Shortcode und Post Paare</h2>';
-    echo $short_code_post_pairer->render_shortcode_insertion();
+    echo $shortcodePostPairer->renderShortcodeInsertion();
 
     return ob_get_clean();
 }
