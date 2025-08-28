@@ -21,8 +21,8 @@ class ShortCodePostRenderer {
         echo '<label for="shortcode_for_post" class="lvz-form-label">Shortcode:</label>';
         echo '<select name="selected_shortcode" id="shortcode_for_post" class="lvz-wide-select">';
 
-        foreach ($shortcodes as $short_code) {
-            echo '<option value="' . esc_attr($short_code) . '">' . esc_html($short_code) . '</option>';
+        foreach ($shortcodes as $shortcode) {
+            echo '<option value="' . esc_attr($shortcode) . '">' . esc_html($shortcode) . '</option>';
         }
         
         echo '</select>';
@@ -73,6 +73,7 @@ class ShortCodePostRenderer {
 
         $filteredShortcodes = $this->logic->filterAlreadyPairedShortCodes($shortcodes);
         $filteredPosts = $this->logic->filterAlreadyPairedPosts($posts);
+        $customShortcodes = $this->logic->filterCustomRegisteredShortcodes($shortcodes);
 
         echo '<style>
             .lvz-form-row {
@@ -101,15 +102,13 @@ class ShortCodePostRenderer {
         
         // ERSTES FORMULAR: Beitrag für Shortcode erstellen
         echo '<h2>Beitrag für Shortcode erstellen</h2>';
-        echo $this->renderShortcodePostCreation($filteredShortcodes);
+        echo $this->renderShortcodePostCreation($customShortcodes);
         
         echo '<h2>Shortcode und Beitrag Paare einteilen</h2>';
 
         // ZWEITES FORMULAR: Shortcode und Post paaren
         echo '<div class="form-section">';
         echo '<h3>Shortcode und Post paaren</h3>';
-        
-        $customShortcodes = $this->logic->filterCustomRegisteredShortcodes($shortcodes);
 
         echo $this->renderShortcodePostPairer($customShortcodes, $filteredPosts);
 
