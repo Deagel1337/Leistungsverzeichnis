@@ -4,10 +4,10 @@ namespace Yehor\Leistungsverzeichnis\components;
 
 use Yehor\Leistungsverzeichnis\JsonOptionAndFileStorage;
 
-class ShortCodePostRenderer {
+class ShortcodePostRenderer {
     private $logic;
 
-    public function __construct(ShortCodePostLogic $logic) {
+    public function __construct(ShortcodePostLogic $logic) {
         $this->logic = $logic;
     }
 
@@ -72,7 +72,7 @@ class ShortCodePostRenderer {
 
         $filteredShortcodes = $this->logic->filterAlreadyPairedShortCodes($shortcodes);
         $filteredPosts = $this->logic->filterAlreadyPairedPosts($posts);
-        $customShortcodes = ShortCodePostLogic::filterCustomRegisteredShortcodes();
+        $customShortcodes = ShortcodePostLogic::filterCustomRegisteredShortcodes();
 
         echo '<style>
             .lvz-form-row {

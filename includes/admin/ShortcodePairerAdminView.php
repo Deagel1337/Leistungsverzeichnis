@@ -1,8 +1,8 @@
 <?php
 namespace Yehor\Leistungsverzeichnis\admin;
 
-use Yehor\Leistungsverzeichnis\components\ShortCodePostsPairer;
-use Yehor\Leistungsverzeichnis\components\ShortCodePostLogic;
+use Yehor\Leistungsverzeichnis\components\ShortcodePostsPairer;
+use Yehor\Leistungsverzeichnis\components\ShortcodePostLogic;
 use Yehor\Leistungsverzeichnis\JsonOptionAndFileStorage;
 
 // Sicherheitscheck
@@ -62,7 +62,7 @@ function get_short_codes(): array {
 
 function renderPluginReadme(JsonOptionAndFileStorage $jsonStorage) {
     $has_json_data = !empty($jsonStorage->getCurrentJson());
-    $shortcode_count = count(ShortCodePostLogic::filterCustomRegisteredShortcodes());
+    $shortcode_count = count(ShortcodePostLogic::filterCustomRegisteredShortcodes());
     $permalink_structure = get_option('permalink_structure');
 
     ob_start();
@@ -230,7 +230,7 @@ function render_short_code_pairer_component() {
         'posts_per_page' => -1,
     ]);
     // Handler ausführen
-    $short_code_post_pairer = new ShortCodePostsPairer($jsonStorage, $posts, $short_codes, 'short_code_pairs');
+    $short_code_post_pairer = new ShortcodePostsPairer($jsonStorage, $posts, $short_codes, 'short_code_pairs');
     $post_handled = $short_code_post_pairer->handle_post_request();
     $pair_handled = $short_code_post_pairer->handle_pair_request();
     $all_pair_handled = $short_code_post_pairer->handle_all_pair_request();

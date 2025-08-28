@@ -2,7 +2,7 @@
 namespace Yehor\Leistungsverzeichnis\services;
 
 use Yehor\Leistungsverzeichnis\JsonOptionAndFileStorage;
-use Yehor\Leistungsverzeichnis\shortcode\ShortCodeManager;
+use Yehor\Leistungsverzeichnis\shortcode\ShortcodeManager;
 
 class LeistungsverzeichnisService {
 
@@ -42,9 +42,9 @@ class LeistungsverzeichnisService {
         if($result_update) {
             $upload_dir = wp_upload_dir();
             $file_path = trailingslashit($upload_dir['basedir']) . 'leistungsverzeichnis/leistungsverzeichnis.json';
-            $shortcode_manager = new ShortCodeManager($file_path);
-            $shortcode_manager->create_short_codes_from_json();
-            $result_shortcode_register = $shortcode_manager->register_short_codes();
+            $shortcode_manager = new ShortcodeManager($file_path);
+            $shortcode_manager->createShortcodesFromJson();
+            $result_shortcode_register = $shortcode_manager->registerShortcodes();
 
             if($result_shortcode_register) {
                 // Überprüfen, ob es neue ShortCodes gibt
@@ -55,7 +55,7 @@ class LeistungsverzeichnisService {
                 // Fürs erste reicht es, wenn die ShortCodes registriert werden
             }
             else {
-                error_log('ShortCodeManager: Fehler beim Registrieren der Shortcodes.');
+                error_log('ShortcodeManager: Fehler beim Registrieren der Shortcodes.');
                 return false;
             }
         }

@@ -1,33 +1,33 @@
 <?php
 namespace Yehor\Leistungsverzeichnis\shortcode;
 
-class ShortCodeManager
+class ShortcodeManager
 {
     protected $shortcodes = [];
     private $saved_json = [];
 
-    public function __construct(string $file_path = "") {
-        if(empty($file_path)) {
+    public function __construct(string $filePath = "") {
+        if(empty($filePath)) {
             $upload_dir = wp_upload_dir();
-            $file_path = trailingslashit($upload_dir['basedir']) . 'leistungsverzeichnis/leistungsverzeichnis.json';
+            $filePath = trailingslashit($upload_dir['basedir']) . 'leistungsverzeichnis/leistungsverzeichnis.json';
         }
 
-        $this->saved_json = $this->load_json_from_file($file_path);
+        $this->saved_json = $this->loadJsonFromFile($filePath);
     }
 
-    public function create_short_codes_from_json($should_register = false): bool {
+    public function createShortcodesFromJson($should_register = false): bool {
         foreach ($this->saved_json as $item) {
-            $schnitstelle = $item['Schnittstelle'] ?? '';
+            $schnittstelle = $item['Schnittstelle'] ?? '';
             $modul = $item['Modul'] ?? '';
             $leistung = $item['Leistung'] ?? '';
             $aktionen = $item['Aktionen'] ?? '';
             $enthalten = !empty($item['Leistung enthalten']) && $item['Leistung enthalten'] ? 'Ja' : 'Nein';
     
-            $id = sanitize_title($schnitstelle . '-' . $modul . '-' . $leistung);
+            $id = sanitize_title($schnittstelle . '-' . $modul . '-' . $leistung);
     
             // Richtiger Zugriff auf Klassen-Property
             $this->shortcodes[$id] = [
-                'schnitstelle' => $schnitstelle,
+                'schnittstelle' => $schnittstelle,
                 'modul' => $modul,
                 'leistung' => $leistung,
                 'aktionen' => $aktionen,
@@ -38,12 +38,12 @@ class ShortCodeManager
         return count($this->shortcodes) > 0;
     }
     
-    private function load_json_from_file(string $file_path): array {
-        if (!file_exists($file_path)) {
+    private function loadJsonFromFile(string $filePath): array {
+        if (!file_exists($filePath)) {
             return []; // Datei existiert nicht, leeres Array zurückgeben
         }
 
-        $content = file_get_contents($file_path); // Dateiinhalt lesen
+        $content = file_get_contents($filePath); // Dateiinhalt lesen
         $data = json_decode($content, true); // JSON in ein Array dekodieren
 
         if (json_last_error() !== JSON_ERROR_NONE) {
@@ -55,14 +55,14 @@ class ShortCodeManager
         return $data ?? []; // Daten zurückgeben oder leeres Array, falls null
     }
 
-    public function get_prepared_short_codes(): array {
+    public function getPreparedShortcodes(): array {
         return $this->shortcodes;
     }
 
-    public function register_short_codes(bool $enable_logging = true): bool {
+    public function registerShortcodes(bool $enableLogging = true): bool {
         if (count($this->shortcodes) === 0) {
-            if ($enable_logging) {
-                error_log('ShortCodeManager: Keine Shortcodes zum Registrieren gefunden.');
+            if ($enableLogging) {
+                error_log('ShortcodeManager: Keine Shortcodes zum Registrieren gefunden.');
             }
             return false;
         }
@@ -80,29 +80,28 @@ class ShortCodeManager
                 return ob_get_clean();
             });
     
-            if ($enable_logging) {
-                error_log('ShortCodeManager: Shortcode "' . $id . '" registriert.');
+            if ($enableLogging) {
+                error_log('ShortcodeManager: Shortcode "' . $id . '" registriert.');
             }
         }
     
         return true;
     }
     
-    public function get_shortcode($short_code) {
-        return $this->shortcodes[$short_code] ?? null;
+    public function getShortcode($shortcode) {
+        return $this->shortcodes[$shortcode] ?? null;
     }
 
-    //TODO: Namen anpassen
-    public function delete_short_code($short_code, $delete_globally = false): bool {
+    public function deleteShortcode($shortcode, $delete_globally = false): bool {
         // Remove Shortcode locally
-        if (isset($this->shortcodes[$short_code])) {
-            unset($this->shortcodes[$short_code]);
+        if (isset($this->shortcodes[$shortcode])) {
+            unset($this->shortcodes[$shortcode]);
             return true;
         }
 
         // Remove Shortcode globally
-        if (shortcode_exists($short_code) && $delete_globally) {
-            remove_shortcode($short_code);
+        if (shortcode_exists($shortcode) && $delete_globally) {
+            remove_shortcode($shortcode);
             return true;
         }
 

@@ -2,11 +2,11 @@
 
 namespace Yehor\Leistungsverzeichnis\components;
 
-class ShortCodePostHandler {
+class ShortcodePostHandler {
     private $logic;
     private $messages = [];
 
-    public function __construct(ShortCodePostLogic $logic) {
+    public function __construct(ShortcodePostLogic $logic) {
         $this->logic = $logic;
     }
 

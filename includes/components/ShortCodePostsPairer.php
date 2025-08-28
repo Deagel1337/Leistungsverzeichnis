@@ -3,19 +3,19 @@
 namespace Yehor\Leistungsverzeichnis\components;
 
 use Yehor\Leistungsverzeichnis\JsonOptionAndFileStorage;
-use Yehor\Leistungsverzeichnis\components\ShortCodePostHandler;
-use Yehor\Leistungsverzeichnis\components\ShortCodePostLogic;
-use Yehor\Leistungsverzeichnis\components\ShortCodePostRenderer;
+use Yehor\Leistungsverzeichnis\components\ShortcodePostHandler;
+use Yehor\Leistungsverzeichnis\components\ShortcodePostLogic;
+use Yehor\Leistungsverzeichnis\components\ShortcodePostRenderer;
 
-class ShortCodePostsPairer {
+class ShortcodePostsPairer {
     private $logic;
     private $handler;
     private $renderer;
 
     public function __construct(JsonOptionAndFileStorage $json_storage, $posts, $short_codes, $optionName) {
-        $this->logic = new ShortCodePostLogic($json_storage, $optionName);
-        $this->handler = new ShortCodePostHandler($this->logic);
-        $this->renderer = new ShortCodePostRenderer($this->logic);
+        $this->logic = new ShortcodePostLogic($json_storage, $optionName);
+        $this->handler = new ShortcodePostHandler($this->logic);
+        $this->renderer = new ShortcodePostRenderer($this->logic);
     }
 
     // Delegierte Methoden für Handler

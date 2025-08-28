@@ -3,9 +3,9 @@
 namespace Yehor\Leistungsverzeichnis\components;
 
 use Yehor\Leistungsverzeichnis\JsonOptionAndFileStorage;
-use Yehor\Leistungsverzeichnis\shortcode\ShortCodeManager;
+use Yehor\Leistungsverzeichnis\shortcode\ShortcodeManager;
 
-class ShortCodePostLogic {
+class ShortcodePostLogic {
     private $json_storage;
     private $optionName;
 
@@ -27,7 +27,7 @@ class ShortCodePostLogic {
     }
 
     public function unpairShortCodeAndPost($short_code): bool {
-        return $this->json_storage->delete_short_code_post_pair($short_code, $this->optionName);
+        return $this->json_storage->deleteShortcode_post_pair($short_code, $this->optionName);
     }
 
     public function getShortCodePostPair($short_code): array | null {
@@ -143,15 +143,15 @@ class ShortCodePostLogic {
     }
 
     public function createPostForShortcode($shortcode): bool {
-        $shortcode_manager = new ShortCodeManager();
-        $register_result = $shortcode_manager->create_short_codes_from_json();
+        $shortcode_manager = new ShortcodeManager();
+        $register_result = $shortcode_manager->createShortcodesFromJson();
 
         if(!$register_result) {
             error_log('Fehler beim Registrieren des Shortcodes: ' . $shortcode);
             return false;
         }
 
-        $retrived_shortcode = $shortcode_manager->get_shortcode($shortcode);
+        $retrived_shortcode = $shortcode_manager->getShortcode($shortcode);
 
         error_log('Retrived Shortcode: ' . print_r($retrived_shortcode, true));
 
@@ -162,7 +162,7 @@ class ShortCodePostLogic {
                     <h3>' . esc_html($shortcode_data['leistung']) . '</h3>
                     <p><strong>Aktionen:</strong> ' . esc_html($shortcode_data['aktionen']) . '</p>
                     <p><strong>Leistung enthalten:</strong> ' . ($shortcode_data['enthalten'] ? 'Ja' : 'Nein') . '</p>
-                    <p><strong>Schnittstelle:</strong> ' . esc_html($shortcode_data['schnitstelle']) . '</p>
+                    <p><strong>Schnittstelle:</strong> ' . esc_html($shortcode_data['schnittstelle']) . '</p>
                     <p><strong>Modul:</strong> ' . esc_html($shortcode_data['modul']) . '</p>
                 </div>';
             return ob_get_clean();
@@ -180,7 +180,7 @@ class ShortCodePostLogic {
             'post_type' => 'post',
             'meta_input' => [
                 'shortcode_name' => $shortcode,
-                'schnittstelle' => $retrived_shortcode['schnitstelle'],
+                'schnittstelle' => $retrived_shortcode['schnittstelle'],
                 'modul' => $retrived_shortcode['modul'],
             ]
         ]);
@@ -211,10 +211,10 @@ class ShortCodePostLogic {
         // Hole alle registrierten WordPress Shortcodes
         $all_registered_shortcodes = array_keys($shortcode_tags);
         
-        // Filtere nur deine eigenen Shortcodes (mit ShortCodeManager erstellt)
-        $shortcode_manager = new ShortCodeManager();
-        $shortcode_manager->create_short_codes_from_json();
-        $your_shortcodes = array_keys($shortcode_manager->get_prepared_short_codes());
+        // Filtere nur deine eigenen Shortcodes (mit ShortcodeManager erstellt)
+        $shortcode_manager = new ShortcodeManager();
+        $shortcode_manager->createShortcodesFromJson();
+        $your_shortcodes = array_keys($shortcode_manager->getPreparedShortcodes());
         
         // Rückgabe: Nur die Shortcodes, die sowohl registriert als auch deine eigenen sind
         return array_intersect($all_registered_shortcodes, $your_shortcodes);

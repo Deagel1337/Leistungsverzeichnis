@@ -98,7 +98,7 @@ class JsonOptionAndFileStorage {
      * @param string $optionName Name der Option, die den JSON-Inhalt speichert
      * @return bool true bei Erfolg, false bei Fehlern
      */
-    public function delete_short_code_post_pair($short_code, $optionName = 'leistungsverzeichnis_json'): bool {
+    public function deleteShortcode_post_pair($short_code, $optionName = 'leistungsverzeichnis_json'): bool {
         $existing = get_option($optionName, []);
     
         foreach ($existing as $key => $pair) {
