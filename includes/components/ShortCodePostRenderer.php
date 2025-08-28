@@ -32,56 +32,67 @@ class ShortCodePostRenderer {
                 width: 250px;
                 padding: 4px;
             }
+            .form-section {
+                margin-bottom: 20px;
+                padding: 15px;
+                border: 1px solid #ddd;
+                background: #f9f9f9;
+            }
         </style>';
 
         echo '<div>';
         echo '<h2>Shortcode und Beitrag Paare einteilen</h2>';
-        echo '<form method="POST" action="">';
 
-        // Shortcode-Dropdown
+        // ERSTES FORMULAR: Beitrag für Shortcode erstellen
+        echo '<div class="form-section">';
+        echo '<h3>Beitrag für Shortcode erstellen</h3>';
+        echo '<form method="POST" action="">';
         echo '<div class="lvz-form-row">';
-        echo '<label for="short_code" class="lvz-form-label">Shortcode:</label>';
-        echo '<select name="short_code" id="short_code" class="lvz-wide-select">';
+        echo '<label for="shortcode_for_post" class="lvz-form-label">Shortcode:</label>';
+        echo '<select name="selected_shortcode" id="shortcode_for_post" class="lvz-wide-select">';
+
         foreach ($filtered_short_codes as $short_code) {
             echo '<option value="' . esc_attr($short_code) . '">' . esc_html($short_code) . '</option>';
         }
+        
         echo '</select>';
-        // Button für das Erstellen eines Beitrags für einen Shortcode
-        echo '<form method="POST" action="" style="display: inline; margin-left: 10px;">';
-        echo '<input type="hidden" name="selected_shortcode" id="selected_shortcode" value="">';
         echo '<input type="submit" name="create_post" value="Beitrag erstellen" class="button button-secondary">';
+        echo '</div>';
         echo '</form>';
         echo '</div>';
 
-        // JS, um den ausgewählten Shortcode im versteckten Feld zu setzen
+        // ZWEITES FORMULAR: Shortcode und Post paaren
+        echo '<div class="form-section">';
+        echo '<h3>Shortcode und Post paaren</h3>';
+        echo '<form method="POST" action="">';
         
-        echo '<script>;
-        document.addEventListener("DOMContentLoaded", function() {
-            const shortCodeSelect = document.getElementById("short_code");
-            const hiddenInput = document.getElementById("selected_shortcode");
-            
-            if(shortCodeSelect.value) {
-                hiddenInput.value = shortCodeSelect.value;
-            }
-
-            shortCodeSelect.addEventListener("change", function() {
-                hiddenInput.value = shortCodeSelect.value;
-            });
-        });
-        </script>';
-
+        // Shortcode-Dropdown für Pairing
+        echo '<div class="lvz-form-row">';
+        echo '<label for="short_code" class="lvz-form-label">Shortcode:</label>';
+        echo '<select name="short_code" id="short_code" class="lvz-wide-select">';
+        
+        foreach ($filtered_short_codes as $short_code) {
+            echo '<option value="' . esc_attr($short_code) . '">' . esc_html($short_code) . '</option>';
+        }
+        
+        echo '</select>';
+        echo '</div>';
 
         // Beitrag-Dropdown
         echo '<div class="lvz-form-row">';
         echo '<label for="post" class="lvz-form-label">Beitrag:</label>';
         echo '<select name="post" id="post" class="lvz-wide-select">';
+        
         foreach ($filtered_posts as $post) {
             echo '<option value="' . esc_attr($post->ID) . '">' . esc_html($post->post_title) . '</option>';
         }
+        
         echo '</select>';
         echo '</div>';
         echo '<input type="submit" value="Paar erstellen" name="create_pair">';
         echo '</form>';
+        echo '</div>';
+
         echo '</div>';
 
         return ob_get_clean();
