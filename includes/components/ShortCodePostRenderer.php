@@ -72,7 +72,7 @@ class ShortCodePostRenderer {
 
         $filteredShortcodes = $this->logic->filterAlreadyPairedShortCodes($shortcodes);
         $filteredPosts = $this->logic->filterAlreadyPairedPosts($posts);
-        $customShortcodes = $this->logic->filterCustomRegisteredShortcodes($shortcodes);
+        $customShortcodes = ShortCodePostLogic::filterCustomRegisteredShortcodes();
 
         echo '<style>
             .lvz-form-row {
@@ -94,19 +94,18 @@ class ShortCodePostRenderer {
                 padding: 15px;
                 border: 1px solid #ddd;
                 background: #f9f9f9;
+                border-radius: 4px; /* ← Hinzugefügt für schönere Ecken */
             }
             .lvz-grid-wrapper {
                 display: grid;
-                grid-template-columns: 50% 50%;
-                gap: 10px;
+                grid-template-columns: 1fr 1fr; /* ← Besser als 50% 50% */
+                gap: 20px; /* ← Einheitlicher Gap statt margin-left */
             }
-
             @media (max-width: 768px) {
                 .lvz-grid-wrapper {
                     grid-template-columns: 1fr;
                 }
             }
-
             .lvz-placeholder-span {
                 width: 250px;
                 padding: 4px;

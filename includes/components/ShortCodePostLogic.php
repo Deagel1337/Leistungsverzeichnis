@@ -201,7 +201,7 @@ class ShortCodePostLogic {
      * @param array $shortcodes Alle verfügbaren Shortcodes (optional)
      * @return array Gefilterte Liste nur der eigenen Shortcodes
      */
-    public function filterCustomRegisteredShortcodes(array $shortcodes = []): array {
+    public static function filterCustomRegisteredShortcodes(): array {
         global $shortcode_tags;
         
         if (empty($shortcode_tags)) {

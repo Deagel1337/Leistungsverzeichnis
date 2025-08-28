@@ -57,7 +57,7 @@ class JsonOptionAndFileStorage {
      * @param string $optionName Name der Option, die den JSON-Inhalt speichert
      * @return array Der aktuelle JSON-Inhalt als Array
      */
-    public static function get_current_json(string $optionName = 'leistungsverzeichnis_json'): array {
+    public static function getCurrentJson(string $optionName = 'leistungsverzeichnis_json'): array {
         return get_option($optionName, []);
     }
 
