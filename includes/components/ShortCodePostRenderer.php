@@ -44,10 +44,10 @@ class ShortcodePostRenderer {
         echo '<form method="POST" action="">';
         // Shortcode-Dropdown für Pairing
         echo '<div class="lvz-form-row">';
-            echo '<label for="short_code" class="lvz-form-label">Shortcode:</label>';
-            echo '<select name="short_code" id="short_code" class="lvz-wide-select">';
-            foreach ($shortcodes as $short_code) {
-                echo '<option value="' . esc_attr($short_code) . '">' . esc_html($short_code) . '</option>';
+            echo '<label for="shortcode" class="lvz-form-label">Shortcode:</label>';
+            echo '<select name="shortcode" id="shortcode" class="lvz-wide-select">';
+            foreach ($shortcodes as $shortcode) {
+                echo '<option value="' . esc_attr($shortcode) . '">' . esc_html($shortcode) . '</option>';
             }
             echo '</select>';
         echo '</div>';
@@ -130,29 +130,29 @@ class ShortcodePostRenderer {
     public function renderPairsList(): string {
         ob_start();
 
-        $short_code_posts_pairs = $this->logic->getAllPairs();
+        $shortCodePostsPairs = $this->logic->getAllPairs();
 
-        if (!empty($short_code_posts_pairs)) {
+        if (!empty($shortCodePostsPairs)) {
             echo '<div class="scrollable-list">';
-            foreach ($short_code_posts_pairs as $pair) {
-                if (!isset($pair['short_code']) || !isset($pair['post_id'])) {
+            foreach ($shortCodePostsPairs as $pair) {
+                if (!isset($pair['shortcode']) || !isset($pair['post_id'])) {
                     continue;
                 }
 
-                $short_code = $pair['short_code'];
+                $shortcode = $pair['shortcode'];
                 $post = get_post($pair['post_id']);
 
-                if (!$short_code || !$post) {
+                if (!$shortcode || !$post) {
                     continue;
                 }
 
                 echo '<div class="pair-item">';
                     echo '<form method="POST" action="">';
                         echo '<div>';
-                            echo '<h3>Shortcode: ' . esc_html($short_code) . '</h3>';
+                            echo '<h3>Shortcode: ' . esc_html($shortcode) . '</h3>';
                             echo '<p>Beitrag: ' . esc_html($post->post_title) . '</p>';
                         echo '</div>';
-                        echo '<input type="hidden" name="short_code" value="' . esc_attr($short_code) . '">';
+                        echo '<input type="hidden" name="shortcode" value="' . esc_attr($shortcode) . '">';
                         echo '<input type="hidden" name="post" value="' . esc_attr($post->ID) . '">';
                         echo '<input type="submit" name="delete_pair" value="Paar löschen">';
                     echo '</form>';
@@ -232,10 +232,10 @@ class ShortcodePostRenderer {
                     <tbody>';
 
             foreach ($pairs as $pair) {
-                if (empty($pair['short_code']) || empty($pair['post_id'])) {
+                if (empty($pair['shortcode']) || empty($pair['post_id'])) {
                     continue;
                 }
-                $shortcode = $pair['short_code'];
+                $shortcode = $pair['shortcode'];
                 $post = get_post((int)$pair['post_id']);
                 if (!$post) {
                     continue;
@@ -256,7 +256,7 @@ class ShortcodePostRenderer {
                 
                 // LÖSCH-FORM (wie in renderPairsList): Separates Mini-Formular für jeden Lösch-Button
                 echo '          <form method="POST" action="" style="display: inline; margin: 0;">
-                                    <input type="hidden" name="short_code" value="'. esc_attr($shortcode) .'">
+                                    <input type="hidden" name="shortcode" value="'. esc_attr($shortcode) .'">
                                     <input type="hidden" name="post" value="'. esc_attr($post->ID) .'">
                                     <input type="submit" name="delete_pair" value="Löschen" class="delete-btn" onclick="return confirm(\'Paar \\\''. esc_js($shortcode) .'\\\' wirklich löschen?\')">
                                 </form>';

@@ -77,14 +77,14 @@ class JsonOptionAndFileStorage {
     /**
      * Gibt ein Shortcode-Post-Paar zurück, wenn es existiert.
      *
-     * @param string $short_code Der Shortcode, dessen Paar abgerufen werden soll.
+     * @param string $shortcode Der Shortcode, dessen Paar abgerufen werden soll.
      * @param string $optionName Name der Option, die den JSON-Inhalt speichert
      * @return array|null Das Shortcode-Post-Paar oder null, wenn nicht gefunden
      */
-    public function get_short_code_pair($short_code, $optionName = 'leistungsverzeichnis_json'): array | null {
+    public function get_short_code_pair($shortcode, $optionName = 'leistungsverzeichnis_json'): array | null {
         $existing = get_option($optionName, []);
         foreach ($existing as $pair) {
-            if ($pair['short_code'] === $short_code) {
+            if ($pair['shortcode'] === $shortcode) {
                 return $pair;
             }
         }
@@ -94,21 +94,21 @@ class JsonOptionAndFileStorage {
     /**
      * Löscht ein Shortcode-Post-Paar aus der Option.
      *
-     * @param string $short_code Der Shortcode, dessen Paar gelöscht werden soll.
+     * @param string $shortcode Der Shortcode, dessen Paar gelöscht werden soll.
      * @param string $optionName Name der Option, die den JSON-Inhalt speichert
      * @return bool true bei Erfolg, false bei Fehlern
      */
-    public function deleteShortcode_post_pair($short_code, $optionName = 'leistungsverzeichnis_json'): bool {
+    public function deleteShortcode_post_pair($shortcode, $optionName = 'leistungsverzeichnis_json'): bool {
         $existing = get_option($optionName, []);
     
         foreach ($existing as $key => $pair) {
-            if ($pair['short_code'] === $short_code) {
-                error_log("Lösche Shortcode-Post-Paar: " . $pair['short_code']);
+            if ($pair['shortcode'] === $shortcode) {
+                error_log("Lösche Shortcode-Post-Paar: " . $pair['shortcode']);
                 unset($existing[$key]);
                 $updated_result = update_option($optionName, $existing);
     
                 if (!$updated_result) {
-                    error_log("Fehler beim Löschen des Shortcode-Post-Paares: " . $pair['short_code']);
+                    error_log("Fehler beim Löschen des Shortcode-Post-Paares: " . $pair['shortcode']);
                     return false;
                 }
     
@@ -116,7 +116,7 @@ class JsonOptionAndFileStorage {
             }
         }
     
-        error_log("Shortcode " . $short_code . " existiert nicht.");
+        error_log("Shortcode " . $shortcode . " existiert nicht.");
     
         return false;
     }

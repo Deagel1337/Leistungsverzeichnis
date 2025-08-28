@@ -4,7 +4,7 @@ namespace Yehor\Leistungsverzeichnis\shortcode;
 class ShortcodeManager
 {
     protected $shortcodes = [];
-    private $saved_json = [];
+    private $savedJson = [];
 
     public function __construct(string $filePath = "") {
         if(empty($filePath)) {
@@ -12,11 +12,11 @@ class ShortcodeManager
             $filePath = trailingslashit($upload_dir['basedir']) . 'leistungsverzeichnis/leistungsverzeichnis.json';
         }
 
-        $this->saved_json = $this->loadJsonFromFile($filePath);
+        $this->savedJson = $this->loadJsonFromFile($filePath);
     }
 
     public function createShortcodesFromJson($should_register = false): bool {
-        foreach ($this->saved_json as $item) {
+        foreach ($this->savedJson as $item) {
             $schnittstelle = $item['Schnittstelle'] ?? '';
             $modul = $item['Modul'] ?? '';
             $leistung = $item['Leistung'] ?? '';
@@ -92,7 +92,7 @@ class ShortcodeManager
         return $this->shortcodes[$shortcode] ?? null;
     }
 
-    public function deleteShortcode($shortcode, $delete_globally = false): bool {
+    public function deleteShortcode($shortcode, $deleteGlobally = false): bool {
         // Remove Shortcode locally
         if (isset($this->shortcodes[$shortcode])) {
             unset($this->shortcodes[$shortcode]);
@@ -100,7 +100,7 @@ class ShortcodeManager
         }
 
         // Remove Shortcode globally
-        if (shortcode_exists($shortcode) && $delete_globally) {
+        if (shortcode_exists($shortcode) && $deleteGlobally) {
             remove_shortcode($shortcode);
             return true;
         }

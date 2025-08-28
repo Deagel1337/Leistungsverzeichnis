@@ -14,10 +14,10 @@ class ShortcodePostLogic {
         $this->optionName = $optionName;
     }
 
-    public function pairShortCodeAndPost($short_code, $post_id): bool {
-        if ($short_code && $post_id) {
+    public function pairShortCodeAndPost($shortcode, $post_id): bool {
+        if ($shortcode && $post_id) {
             $short_code_post_pair = [
-                'short_code' => $short_code,
+                'shortcode' => $shortcode,
                 'post_id' => $post_id,
             ];
             $this->json_storage->save_short_code_and_post_pair($short_code_post_pair, $this->optionName);
@@ -26,12 +26,12 @@ class ShortcodePostLogic {
         return false;
     }
 
-    public function unpairShortCodeAndPost($short_code): bool {
-        return $this->json_storage->deleteShortcode_post_pair($short_code, $this->optionName);
+    public function unpairShortCodeAndPost($shortcode): bool {
+        return $this->json_storage->deleteShortcode_post_pair($shortcode, $this->optionName);
     }
 
-    public function getShortCodePostPair($short_code): array | null {
-        return $this->json_storage->get_short_code_pair($short_code, $this->optionName);
+    public function getShortCodePostPair($shortcode): array | null {
+        return $this->json_storage->get_short_code_pair($shortcode, $this->optionName);
     }
 
     public function getAllPairs(): array {
@@ -39,9 +39,9 @@ class ShortcodePostLogic {
     }
 
     public function filterAlreadyPairedShortCodes($short_codes): array {
-        $paired_short_codes = array_column($this->getAllPairs(), 'short_code');
-        return array_filter($short_codes, function($short_code) use ($paired_short_codes) {
-            return !in_array($short_code, $paired_short_codes);
+        $paired_short_codes = array_column($this->getAllPairs(), 'shortcode');
+        return array_filter($short_codes, function($shortcode) use ($paired_short_codes) {
+            return !in_array($shortcode, $paired_short_codes);
         });
     }
 
@@ -62,7 +62,7 @@ class ShortcodePostLogic {
 
         if($post) {
             if (!$this->checkIfShortcodeIsInserted($short_code_post_pair)) {
-                $post->post_content .= "\n[" . $short_code_post_pair['short_code'] . "]";
+                $post->post_content .= "\n[" . $short_code_post_pair['shortcode'] . "]";
                 return (bool) wp_update_post($post);
             }
         }
@@ -74,7 +74,7 @@ class ShortcodePostLogic {
         $post = get_post($post_id);
 
         if ($post) {
-            return strpos($post->post_content, $short_code_post_pair['short_code']) !== false;
+            return strpos($post->post_content, $short_code_post_pair['shortcode']) !== false;
         }
         return false;
     }
@@ -84,7 +84,7 @@ class ShortcodePostLogic {
         $post = get_post($post_id);
 
         if ($post) {
-            $post->post_content = str_replace($short_code_post_pair['short_code'], '', $post->post_content);
+            $post->post_content = str_replace($short_code_post_pair['shortcode'], '', $post->post_content);
             return (bool) wp_update_post($post);
         }
         return false;
@@ -98,23 +98,23 @@ class ShortcodePostLogic {
 
         foreach ($all_pairs as $pair) {
             $post_id = $pair['post_id'];
-            $short_code = $pair['short_code'];
+            $shortcode = $pair['shortcode'];
             $post = get_post($post_id);
 
             if (!$post) {
-                $failed[] = $short_code . ' → ' . $post_id . ' (Beitrag nicht gefunden)';
+                $failed[] = $shortcode . ' → ' . $post_id . ' (Beitrag nicht gefunden)';
                 continue;
             }
 
             if ($this->checkIfShortcodeIsInserted($pair)) {
-                $already[] = $short_code . ' → ' . $post->post_title;
+                $already[] = $shortcode . ' → ' . $post->post_title;
                 continue;
             }
 
             if ($this->insertShortCodeIntoPost($pair)) {
-                $success[] = $short_code . ' → ' . $post->post_title;
+                $success[] = $shortcode . ' → ' . $post->post_title;
             } else {
-                $failed[] = $short_code . ' → ' . $post->post_title;
+                $failed[] = $shortcode . ' → ' . $post->post_title;
             }
         }
 

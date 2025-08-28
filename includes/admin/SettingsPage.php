@@ -82,8 +82,8 @@ function render_registered_short_codes() {
     echo '<div class="shortcode-list">';
     echo '<h2>Registrierte Shortcodes</h2>';
     echo '<ul style="list-style: none; padding-left: 0;">';
-    foreach ($short_codes as $short_code) {
-        echo '<li>' . esc_html($short_code) . '</li>';
+    foreach ($short_codes as $shortcode) {
+        echo '<li>' . esc_html($shortcode) . '</li>';
     }
     echo '</ul>';
     echo '</div>';
