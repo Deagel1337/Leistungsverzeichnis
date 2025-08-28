@@ -72,7 +72,7 @@ class ShortCodePostRenderer {
 
         $filteredShortcodes = $this->logic->filterAlreadyPairedShortCodes($shortcodes);
         $filteredPosts = $this->logic->filterAlreadyPairedPosts($posts);
-        $customShortcodes = $this->logic->filterCustomRegisteredShortcodes($shortcodes);
+        $customShortcodes = ShortCodePostLogic::filterCustomRegisteredShortcodes();
 
         echo '<style>
             .lvz-form-row {
@@ -100,13 +100,11 @@ class ShortCodePostRenderer {
                 grid-template-columns: 50% 50%;
                 gap: 10px;
             }
-
             @media (max-width: 768px) {
                 .lvz-grid-wrapper {
                     grid-template-columns: 1fr;
                 }
             }
-
             .lvz-placeholder-span {
                 width: 250px;
                 padding: 4px;
