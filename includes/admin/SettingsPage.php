@@ -64,7 +64,7 @@ function wporg_options_page_html() {
     settings_errors('wporg_messages');
     ?>
     <div class="wrap">
-        <h1>Pairing</h1>
+        <h1>Leistungsverzeichnis Plugin Admin Page</h1>
         <?php
             if (isset($_GET['deleted']) && $_GET['deleted'] === '1') {
                 echo '<div class="notice notice-success"><p>Paar wurde erfolgreich gelöscht.</p></div>';
