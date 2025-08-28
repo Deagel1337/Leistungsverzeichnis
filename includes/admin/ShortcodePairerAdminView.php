@@ -107,6 +107,55 @@ function renderPluginReadme(JsonOptionAndFileStorage $jsonStorage) {
                 color: #666;
                 margin-top: 4px;
             }
+            .api-info {
+                background: #f0f8ff;
+                border: 1px solid #0073aa;
+                border-radius: 4px;
+                padding: 12px;
+                margin-top: 15px;
+            }
+            .api-info code {
+                background: #e8f4f8;
+                padding: 2px 6px;
+                border-radius: 3px;
+                font-family: monospace;
+            }
+            .api-info[open] {
+                border-color: #005a87;
+            }
+            
+            .api-info summary {
+                cursor: pointer;
+                font-weight: bold;
+                padding: 8px 0;
+                user-select: none;
+                color: #0073aa;
+                outline: none;
+            }
+            
+            .api-info summary:hover {
+                color: #005a87;
+            }
+            
+            .api-info summary::-webkit-details-marker {
+                color: #0073aa;
+            }
+            
+            /* Smooth Animation beim Aufklappen */
+            .api-info[open] summary ~ * {
+                animation: slideDown 0.3s ease-in-out;
+            }
+            
+            @keyframes slideDown {
+                from {
+                    opacity: 0;
+                    margin-top: -10px;
+                }
+                to {
+                    opacity: 1;
+                    margin-top: 10px;
+                }
+            }
         </style>
         <div class="text-section">
             <h3>📋 Voraussetzungen für Shortcode-Post-Pairing:</h3>
@@ -141,6 +190,31 @@ function renderPluginReadme(JsonOptionAndFileStorage $jsonStorage) {
             <div style="margin-top: 15px; padding: 10px; background: #e7f3ff; border-left: 4px solid #2196F3; border-radius: 0 4px 4px 0;">
                 <strong>💡 Tipp:</strong> Alle grünen Häkchen bedeuten, dass Sie bereit sind, Shortcode-Post-Paare zu erstellen!
             </div>
+
+            <details class="api-info" style="background: #f0f8ff; border: 1px solid #0073aa; border-radius: 4px; padding: 12px; margin-top: 15px;">
+                <summary style="cursor: pointer; font-weight: bold; padding: 5px 0; user-select: none;">
+                    🔌 REST API Endpunkte für Shortcode-Verwaltung
+                </summary>
+                <div style="margin-top: 10px;">
+                    <p><strong>Shortcodes registrieren:</strong></p>
+                    <p><code>POST ' . home_url('/wp-json/module-importer/v1/short-codes') . '</code></p>
+                    <p><strong>Authentifizierung:</strong> Application Password erforderlich</p>
+                    <p>
+                        📖 <strong>Application Password Setup:</strong> 
+                        <a href="https://make.wordpress.org/core/2020/11/05/application-passwords-integration-guide/" target="_blank">WordPress Dokumentation</a> | 
+                        <a href="https://developer.wordpress.org/rest-api/using-the-rest-api/authentication/#application-passwords" target="_blank">REST API Auth Guide</a>
+                    </p>
+                    <p><strong>Schritte:</strong></p>
+                    <ol style="margin-left: 20px; font-size: 13px;">
+                        <li>WordPress Admin → Benutzer → Ihr Profil</li>
+                        <li>Scrollen Sie zu "Application Passwords"</li>
+                        <li>Geben Sie einen Namen ein (z.B. "Shortcode API")</li>
+                        <li>Klicken Sie "Add New Application Password"</li>
+                        <li>Kopieren Sie das generierte Passwort (wird nur einmal angezeigt!)</li>
+                        <li>Verwenden Sie Benutzername:Passwort für Basic Auth</li>
+                    </ol>
+                </div>
+            </details>
         </div>
     ';
 
