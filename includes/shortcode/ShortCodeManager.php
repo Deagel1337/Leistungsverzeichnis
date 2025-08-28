@@ -6,7 +6,12 @@ class ShortCodeManager
     protected $shortcodes = [];
     private $saved_json = [];
 
-    public function __construct(string $file_path) {
+    public function __construct(string $file_path = "") {
+        if(empty($file_path)) {
+            $upload_dir = wp_upload_dir();
+            $file_path = trailingslashit($upload_dir['basedir']) . 'leistungsverzeichnis/leistungsverzeichnis.json';
+        }
+
         $this->saved_json = $this->load_json_from_file($file_path);
     }
 
@@ -83,10 +88,11 @@ class ShortCodeManager
         return true;
     }
     
-    public function get_short_code($short_code) {
+    public function get_shortcode($short_code) {
         return $this->shortcodes[$short_code] ?? null;
     }
 
+    //TODO: Namen anpassen
     public function delete_short_code($short_code, $delete_globally = false): bool {
         // Remove Shortcode locally
         if (isset($this->shortcodes[$short_code])) {

@@ -3,6 +3,7 @@
 namespace Yehor\Leistungsverzeichnis\components;
 
 use Yehor\Leistungsverzeichnis\JsonOptionAndFileStorage;
+use Yehor\Leistungsverzeichnis\shortcode\ShortCodeManager;
 
 class ShortCodePostLogic {
     private $json_storage;
@@ -122,5 +123,74 @@ class ShortCodePostLogic {
             'already' => $already,
             'failed' => $failed
         ];
+    }
+
+    public function createPostsForShortcodes(array $shortcodes): bool {
+        foreach($shortcodes as $shortcode) {
+            $result = wp_insert_post([
+                'post_title' => $shortcode['title'],
+                'post_content' => $shortcode['content'],
+                'post_status' => 'publish',
+                'post_type' => 'post',
+            ]);
+
+            if(is_wp_error($result)) {
+                error_log('Fehler beim Erstellen des Beitrags für Shortcode: ' . $shortcode['title']);
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public function createPostForShortcode($shortcode): bool {
+        $shortcode_manager = new ShortCodeManager();
+        $register_result = $shortcode_manager->create_short_codes_from_json();
+
+        if(!$register_result) {
+            error_log('Fehler beim Registrieren des Shortcodes: ' . $shortcode);
+            return false;
+        }
+
+        $retrived_shortcode = $shortcode_manager->get_shortcode($shortcode);
+
+        error_log('Retrived Shortcode: ' . print_r($retrived_shortcode, true));
+
+        // Einfügen des Shortcodes
+        $shortcode_content = function($shortcode_data) {
+            ob_start();
+            echo '<div class="modul-box">
+                    <h3>' . esc_html($shortcode_data['leistung']) . '</h3>
+                    <p><strong>Aktionen:</strong> ' . esc_html($shortcode_data['aktionen']) . '</p>
+                    <p><strong>Leistung enthalten:</strong> ' . ($shortcode_data['enthalten'] ? 'Ja' : 'Nein') . '</p>
+                    <p><strong>Schnittstelle:</strong> ' . esc_html($shortcode_data['schnitstelle']) . '</p>
+                    <p><strong>Modul:</strong> ' . esc_html($shortcode_data['modul']) . '</p>
+                </div>';
+            return ob_get_clean();
+        };
+
+        if (!$retrived_shortcode) {
+            error_log('Shortcode nicht gefunden: ' . $shortcode);
+            return false;
+        }
+
+        $result = wp_insert_post([
+            'post_title' => $retrived_shortcode['leistung'],
+            'post_content' => $shortcode_content($retrived_shortcode),
+            'post_status' => 'publish',
+            'post_type' => 'post',
+            'meta_input' => [
+                'shortcode_name' => $shortcode,
+                'schnittstelle' => $retrived_shortcode['schnitstelle'],
+                'modul' => $retrived_shortcode['modul'],
+            ]
+        ]);
+
+        if(is_wp_error($result) || $result === 0) {
+            error_log('Fehler beim Erstellen des Beitrags für Shortcode: ' . $retrived_shortcode['leistung']);
+            return false;
+        }
+
+        error_log('Beitrag erfolgreich erstellt für Shortcode: ' . $retrived_shortcode['leistung'] . ' (ID: ' . $result . ')');
+        return true;
     }
 }

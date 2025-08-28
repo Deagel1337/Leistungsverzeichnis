@@ -46,7 +46,30 @@ class ShortCodePostRenderer {
             echo '<option value="' . esc_attr($short_code) . '">' . esc_html($short_code) . '</option>';
         }
         echo '</select>';
+        // Button für das Erstellen eines Beitrags für einen Shortcode
+        echo '<form method="POST" action="" style="display: inline; margin-left: 10px;">';
+        echo '<input type="hidden" name="selected_shortcode" id="selected_shortcode" value="">';
+        echo '<input type="submit" name="create_post" value="Beitrag erstellen" class="button button-secondary">';
+        echo '</form>';
         echo '</div>';
+
+        // JS, um den ausgewählten Shortcode im versteckten Feld zu setzen
+        
+        echo '<script>;
+        document.addEventListener("DOMContentLoaded", function() {
+            const shortCodeSelect = document.getElementById("short_code");
+            const hiddenInput = document.getElementById("selected_shortcode");
+            
+            if(shortCodeSelect.value) {
+                hiddenInput.value = shortCodeSelect.value;
+            }
+
+            shortCodeSelect.addEventListener("change", function() {
+                hiddenInput.value = shortCodeSelect.value;
+            });
+        });
+        </script>';
+
 
         // Beitrag-Dropdown
         echo '<div class="lvz-form-row">';

@@ -136,11 +136,23 @@ class ShortCodePostHandler {
 
     public function handlePostRequest(): bool {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_post'])) {
-            $this->messages[] = [
-                'type' => 'success',
-                'content' => 'Beitrag wurde erfolgreich erstellt!'
-            ];
-            return true;
+            $selectedShortcode = isset($_POST['selected_shortcode']) ? sanitize_text_field($_POST['selected_shortcode']) : '';
+            
+            $result = $this->logic->createPostForShortcode($selectedShortcode);
+
+            if($result) {
+                $this->messages[] = [
+                    'type' => 'success',
+                    'content' => 'Beitrag wurde erfolgreich erstellt!'
+                ];
+                return true;
+            }
+            else {
+                $this->messages[] = [
+                    'type' => 'error',
+                    'content' => 'Fehler beim Erstellen des Beitrags.'
+                ];
+            }
         }
         return false;
     }
