@@ -11,13 +11,13 @@ add_action('rest_api_init', function () {
  
     // register_rest_route('module-importer/v1', '/create-posts', [
     //     'methods'  => 'POST',
-    //     'callback' => __NAMESPACE__ . '\\msi_handle_json',
+    //     'callback' => __NAMESPACE__ . '\\lzvHandlePostCreationFromJsonCallback',
     //     'permission_callback' => '__return_true',
     // ]);
  
     register_rest_route('module-importer/v1', '/short-codes', [
         'methods' => 'POST',
-        'callback' => __NAMESPACE__ . '\\msi_handle_shortcode',
+        'callback' => __NAMESPACE__ . '\\lzvHandleShortcodeCallback',
         'permission_callback' => function () {
             return is_user_logged_in() && current_user_can('edit_posts');
         },
@@ -25,7 +25,7 @@ add_action('rest_api_init', function () {
 });
 
 // Fürs erste deprecated
-function msi_handle_json(WP_REST_Request $request) {
+function lzvHandlePostCreationFromJsonCallback(WP_REST_Request $request) {
     $items = $request->get_json_params();
 
     if (empty($items)) {
@@ -43,7 +43,7 @@ function msi_handle_json(WP_REST_Request $request) {
     return new WP_REST_Response(['message' => 'Fehler beim Erstellen der Beiträge.'], 500);
 }
 
-function msi_handle_shortcode(WP_REST_Request $request) {
+function lzvHandleShortcodeCallback(WP_REST_Request $request) {
     $items = $request->get_json_params();
 
     if (empty($items)) {
@@ -51,7 +51,7 @@ function msi_handle_shortcode(WP_REST_Request $request) {
     }
 
     $service = new LeistungsverzeichnisService($items);
-    $result = $service->register_shortcodes();
+    $result = $service->registerShortcodes();
 
     if($result == false) {
         return new WP_REST_Response(['message' => 'Fehler beim Registrieren der Shortcodes.'], 500);

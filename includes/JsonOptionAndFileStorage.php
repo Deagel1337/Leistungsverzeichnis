@@ -133,44 +133,44 @@ class JsonOptionAndFileStorage {
      * @param string $filename Dateiname der JSON-Datei
      * @return bool|string Pfad zur Datei bei Erfolg, false bei Fehlern
      */
-    public function save_as_file(string $filename = 'leistungsverzeichnis.json'): bool | string {
+    public function saveAsFile(string $filename = 'leistungsverzeichnis.json'): bool | string {
         $uploadDir = wp_upload_dir();
-        $base_dir = trailingslashit($uploadDir['basedir']) . 'leistungsverzeichnis/';
+        $baseDir = trailingslashit($uploadDir['basedir']) . 'leistungsverzeichnis/';
 
-        if(!file_exists($base_dir)) {
-            wp_mkdir_p($base_dir);
+        if(!file_exists($baseDir)) {
+            wp_mkdir_p($baseDir);
         }
 
-        $file_path = $base_dir . sanitize_file_name($filename);
+        $filePath = $baseDir . sanitize_file_name($filename);
 
-        $result = file_put_contents($file_path, $this->asJsonString());
+        $result = file_put_contents($filePath, $this->asJsonString());
 
         if ($result === false) {
             return false;
         }
 
-        return $file_path;
+        return $filePath;
     }
 
     /**
      * @param string $filename Dateiname der JSON-Datei
      * @return bool true bei Erfolg, false bei Fehlern
      */
-    public function update_saved_file(string $filename = 'leistungsverzeichnis.json'): bool {
+    public function updateSavedFile(string $filename = 'leistungsverzeichnis.json'): bool {
         $uploadDir = wp_upload_dir();
-        $base_dir = trailingslashit($uploadDir['basedir']) . 'leistungsverzeichnis/';
+        $baseDir = trailingslashit($uploadDir['basedir']) . 'leistungsverzeichnis/';
 
-        if(!file_exists($base_dir)) {
-            wp_mkdir_p($base_dir);
+        if(!file_exists($baseDir)) {
+            wp_mkdir_p($baseDir);
         }
 
-        $file_path = $base_dir . sanitize_file_name($filename);
+        $filePath = $baseDir . sanitize_file_name($filename);
 
-        if (!file_exists($file_path)) {
+        if (!file_exists($filePath)) {
             return false;
         }
 
-        $result = file_put_contents($file_path, $this->asJsonString());
+        $result = file_put_contents($filePath, $this->asJsonString());
 
         return $result !== false;
     }
@@ -179,46 +179,46 @@ class JsonOptionAndFileStorage {
      * @param array $json JSON-Daten als Array
      * @return bool true bei Erfolg, false bei Fehlern
      */
-    public function set_json(array $json): bool {
+    public function setJson(array $json): bool {
         $this->json = $json;
         return true;
     }
 
     /**
-    * @param string $file_path Pfad zur JSON-Datei
+    * @param string $filePath Pfad zur JSON-Datei
     * @return array Array mit den geladenen JSON-Daten oder leeres Array bei Fehlern 
     */
-    public function load_from_file(string $file_path): array {
-        if(!file_exists($file_path) || !is_readable($file_path)) {
+    public function loadFromFile(string $filePath): array {
+        if(!file_exists($filePath) || !is_readable($filePath)) {
             return [];
         }
 
-        $json_data = file_get_contents($file_path);
-        $json_parsed = json_decode($json_data, true);
+        $jsonData = file_get_contents($filePath);
+        $jsonParsed = json_decode($jsonData, true);
 
         if(json_last_error() !== JSON_ERROR_NONE) {
             return [];
         }
 
-        return $json_parsed;
+        return $jsonParsed;
     }
 
-    public function does_json_file_exists(string $file_path = 'leistungsverzeichnis.json'): bool {
+    public function doesJsonFileExists(string $filePath = 'leistungsverzeichnis.json'): bool {
         $uploadDir = wp_upload_dir();
-        $base_dir = trailingslashit($uploadDir['basedir']) . 'leistungsverzeichnis/';
-        $file_path = $base_dir . sanitize_file_name($file_path);
+        $baseDir = trailingslashit($uploadDir['basedir']) . 'leistungsverzeichnis/';
+        $filePath = $baseDir . sanitize_file_name($filePath);
 
-        return file_exists($file_path);
+        return file_exists($filePath);
     }
 
     /**
      * Vergleicht den gespeicherten JSON-Inhalt mit neuen Daten und gibt nur die Änderungen zurück.
      *
-     * @param array $new_data Neues JSON-Array
+     * @param array $newData Neues JSON-Array
      * @return array Array mit 'added', 'removed' und 'changed' Einträgen
      */
-    public function compare_with(array $new_data): array {
-        $old_data = $this->json;
+    public function compareWith(array $newData): array {
+        $oldData = $this->json;
 
         // Hilfsfunktionen: Indexiere nach "Nr" oder beliebigem Key, hier nehme ich "Nr"
         $indexBy = function(array $list, string $key = 'Nr'): array {
@@ -231,19 +231,19 @@ class JsonOptionAndFileStorage {
             return $indexed;
         };
 
-        $old_indexed = $indexBy($old_data);
-        $new_indexed = $indexBy($new_data);
+        $oldIndexed = $indexBy($oldData);
+        $newIndexed = $indexBy($newData);
 
-        $added = array_diff_key($new_indexed, $old_indexed);
-        $removed = array_diff_key($old_indexed, $new_indexed);
+        $added = array_diff_key($newIndexed, $oldIndexed);
+        $removed = array_diff_key($oldIndexed, $newIndexed);
 
         $changed = [];
 
-        foreach (array_intersect_key($old_indexed, $new_indexed) as $key => $old_item) {
-            if ($old_item != $new_indexed[$key]) {
+        foreach (array_intersect_key($oldIndexed, $newIndexed) as $key => $oldItem) {
+            if ($oldItem != $newIndexed[$key]) {
                 $changed[$key] = [
-                    'old' => $old_item,
-                    'new' => $new_indexed[$key],
+                    'old' => $oldItem,
+                    'new' => $newIndexed[$key],
                 ];
             }
         }

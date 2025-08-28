@@ -206,130 +206,137 @@ class ShortcodePostRenderer {
             .delete-btn:hover { background: #c82333; }
         </style>';
 
-        if (!empty($pairs)) {
-            // Top-Leiste: Suche + Bulk-Button
-            echo '<div class="lvz-tools">
-                    <input type="search" class="lvz-search" id="lvz-search" placeholder="Suchen… (Shortcode oder Titel)">
-                    <button type="button" id="lvz-select-all">Alle auswählen</button>
-                    <button type="button" id="lvz-select-none">Auswahl leeren</button>
-                </div>';
+            if (!empty($pairs)) {
+                // Top-Leiste: Suche + Bulk-Button
+                echo '<div class="lvz-tools">
+                        <input type="search" class="lvz-search" id="lvz-search" placeholder="Suchen… (Shortcode oder Titel)">
+                        <button type="button" id="lvz-select-all">Alle auswählen</button>
+                        <button type="button" id="lvz-select-none">Auswahl leeren</button>
+                    </div>';
 
-            echo '<form method="POST" action="'. esc_url($action) .'">';
-            // Nonce zum Schutz
-            if (function_exists('wp_nonce_field')) {
-                wp_nonce_field('lvz_insert_shortcodes', 'lvz_nonce');
-            }
-
-            echo '<table class="lvz-table" id="lvz-table">
-                    <thead class="lvz-sticky">
-                        <tr>
-                            <th style="width:36px;"><input type="checkbox" id="lvz-check-master" aria-label="Alle auswählen"></th>
-                            <th>Shortcode</th>
-                            <th>Beitrag</th>
-                            <th style="width:400px;">Aktionen</th>
-                        </tr>
-                    </thead>
-                    <tbody>';
-
-            foreach ($pairs as $pair) {
-                if (empty($pair['shortcode']) || empty($pair['post_id'])) {
-                    continue;
+                // ✅ EIN EINZIGES FORMULAR für alles
+                echo '<form method="POST" action="'. esc_url($action) .'">';
+                // Nonce zum Schutz
+                if (function_exists('wp_nonce_field')) {
+                    wp_nonce_field('lvz_insert_shortcodes', 'lvz_nonce');
                 }
-                $shortcode = $pair['shortcode'];
-                $post = get_post((int)$pair['post_id']);
-                if (!$post) {
-                    continue;
+
+                echo '<table class="lvz-table" id="lvz-table">
+                        <thead class="lvz-sticky">
+                            <tr>
+                                <th style="width:36px;"><input type="checkbox" id="lvz-check-master" aria-label="Alle auswählen"></th>
+                                <th>Shortcode</th>
+                                <th>Beitrag</th>
+                                <th style="width:400px;">Aktionen</th>
+                            </tr>
+                        </thead>
+                        <tbody>';
+
+                foreach ($pairs as $pair) {
+                    if (empty($pair['shortcode']) || empty($pair['post_id'])) {
+                        continue;
+                    }
+                    $shortcode = $pair['shortcode'];
+                    $post = get_post((int)$pair['post_id']);
+                    if (!$post) {
+                        continue;
+                    }
+                    $title = $post->post_title ?: __('(Ohne Titel)', 'textdomain');
+
+                    echo '<tr data-shortcode="'. esc_attr($shortcode) .'" data-title="'. esc_attr($title) .'">
+                            <td>
+                                <input type="checkbox" name="lvz_items[]" value="'. esc_attr($shortcode . '|' . $post->ID) .'" aria-label="Auswählen">
+                            </td>
+                            <td><code>['. esc_html($shortcode) .']</code></td>
+                            <td>'. esc_html($title) .' <span class="lvz-muted">#'. (int)$post->ID .'</span></td>
+                            <td>
+                                <div class="lvz-row-actions">
+                                    <button type="button" class="lvz-copy" data-copy="['. esc_attr($shortcode) .']">Kopieren</button>
+                                    <form method="POST" action="" class="action-form">
+                                        <input type="hidden" name="shortcode" value="'. esc_attr($shortcode) .'">
+                                        <input type="hidden" name="post" value="'. esc_attr($post->ID) .'">
+                                        <button type="submit" name="insert_shortcode" value="1">Einfügen</button>
+                                    </form>
+                                    <a href="'. esc_url(get_edit_post_link($post->ID, '')) .'" target="_blank" rel="noopener">Beitrag öffnen</a>
+                                    <form method="POST" action="" class="action-form">
+                                        <input type="hidden" name="shortcode" value="'. esc_attr($shortcode) .'">
+                                        <button type="submit" name="delete_pair" value="1" class="delete-btn" onclick="return confirm(\'Paar \\\''. esc_js($shortcode) .'\\\' wirklich löschen?\')">Löschen</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>';
                 }
-                $title = $post->post_title ?: __('(Ohne Titel)', 'textdomain');
 
-                echo '<tr data-shortcode="'. esc_attr($shortcode) .'" data-title="'. esc_attr($title) .'">
-                        <td>
-                            <input type="checkbox" name="lvz_items[]" value="'. esc_attr($shortcode . '|' . $post->ID) .'" aria-label="Auswählen">
-                        </td>
-                        <td><code>['. esc_html($shortcode) .']</code></td>
-                        <td>'. esc_html($title) .' <span class="lvz-muted">#'. (int)$post->ID .'</span></td>
-                        <td>
-                            <div class="lvz-row-actions">
-                                <button type="button" class="lvz-copy" data-copy="['. esc_attr($shortcode) .']">Kopieren</button>
-                                <button name="insert_shortcode" value="'. esc_attr($shortcode . '|' . $post->ID) .'">Einfügen</button>
-                                <a href="'. esc_url(get_edit_post_link($post->ID, '')) .'" target="_blank" rel="noopener">Beitrag öffnen</a>';
-                
-                // LÖSCH-FORM (wie in renderPairsList): Separates Mini-Formular für jeden Lösch-Button
-                echo '          <form method="POST" action="" style="display: inline; margin: 0;">
-                                    <input type="hidden" name="shortcode" value="'. esc_attr($shortcode) .'">
-                                    <input type="hidden" name="post" value="'. esc_attr($post->ID) .'">
-                                    <input type="submit" name="delete_pair" value="Löschen" class="delete-btn" onclick="return confirm(\'Paar \\\''. esc_js($shortcode) .'\\\' wirklich löschen?\')">
-                                </form>';
-                
-                echo '      </div>
-                        </td>
-                    </tr>';
-            }
+                echo    '</tbody>
+                    </table>';
 
-            echo    '</tbody>
-                </table>';
+                // ✅ Bulk-Submit Buttons IM SELBEN FORMULAR
+                echo '<div style="margin-top: 15px; display: flex; gap: 10px;">
+                        <button type="submit" class="lvz-button" name="insert_selected_shortcodes" value="1">Ausgewählte Shortcodes einfügen</button>
+                        <button type="submit" class="lvz-button delete-btn" name="delete_selected_pairs" value="1" 
+                                onclick="
+                                    const checkedBoxes = document.querySelectorAll(\'input[name=\\\'lvz_items[]\\\']:checked\');
+                                    if (checkedBoxes.length === 0) {
+                                        alert(\'Bitte wählen Sie mindestens ein Paar zum Löschen aus.\');
+                                        return false;
+                                    }
+                                    return confirm(\'Wirklich \' + checkedBoxes.length + \' ausgewählte Paare löschen?\');
+                                ">
+                            Ausgewählte Paare löschen
+                        </button>
+                    </div>';
 
-            // Bulk-Submit Buttons  
-            echo '<div style="margin-top: 15px; display: flex; gap: 10px;">
-                    <button type="submit" class="lvz-button" name="insert_selected_shortcodes" value="1">Ausgewählte Shortcodes einfügen</button>
-                </div>';
+                echo '</form>';
 
-            echo '</form>'; // Schließt das Haupt-Formular
+                // JavaScript für Funktionalität
+                echo '<script>
+                (function(){
+                const q = document.getElementById("lvz-search");
+                const tbody = document.querySelector("#lvz-table tbody");
+                const rows = Array.from(tbody.querySelectorAll("tr"));
+                const master = document.getElementById("lvz-check-master");
 
-            // SEPARATES BULK-LÖSCH-FORMULAR
-            echo '<form method="POST" action="" style="display: inline;">
-                    <button type="submit" class="lvz-button delete-btn" name="delete_selected_pairs" value="1" onclick="return confirm(\'Ausgewählte Paare wirklich löschen?\')">Ausgewählte Paare löschen</button>
-                </form>';
-
-            // JavaScript für Funktionalität
-            echo '<script>
-            (function(){
-            const q = document.getElementById("lvz-search");
-            const tbody = document.querySelector("#lvz-table tbody");
-            const rows = Array.from(tbody.querySelectorAll("tr"));
-            const master = document.getElementById("lvz-check-master");
-
-            // Live-Suche
-            q && q.addEventListener("input", function(){
-                const needle = this.value.toLowerCase();
-                rows.forEach(tr => {
-                const s = (tr.dataset.shortcode || "").toLowerCase();
-                const t = (tr.dataset.title || "").toLowerCase();
-                tr.style.display = (s.includes(needle) || t.includes(needle)) ? "" : "none";
+                // Live-Suche
+                q && q.addEventListener("input", function(){
+                    const needle = this.value.toLowerCase();
+                    rows.forEach(tr => {
+                    const s = (tr.dataset.shortcode || "").toLowerCase();
+                    const t = (tr.dataset.title || "").toLowerCase();
+                    tr.style.display = (s.includes(needle) || t.includes(needle)) ? "" : "none";
+                    });
                 });
-            });
 
-            // Copy-Buttons
-            tbody.addEventListener("click", async (e) => {
-                const btn = e.target.closest(".lvz-copy");
-                if (!btn) return;
-                const text = btn.getAttribute("data-copy") || "";
-                try {
-                await navigator.clipboard.writeText(text);
-                btn.textContent = "Kopiert!";
-                setTimeout(() => btn.textContent = "Kopieren", 1200);
-                } catch(err) {
-                alert("Kopieren fehlgeschlagen: " + err);
-                }
-            });
+                // Copy-Buttons
+                tbody.addEventListener("click", async (e) => {
+                    const btn = e.target.closest(".lvz-copy");
+                    if (!btn) return;
+                    const text = btn.getAttribute("data-copy") || "";
+                    try {
+                    await navigator.clipboard.writeText(text);
+                    btn.textContent = "Kopiert!";
+                    setTimeout(() => btn.textContent = "Kopieren", 1200);
+                    } catch(err) {
+                    alert("Kopieren fehlgeschlagen: " + err);
+                    }
+                });
 
-            // Master-Checkbox
-            master && master.addEventListener("change", function(){
-                tbody.querySelectorAll(\'input[type="checkbox"]\').forEach(cb => cb.checked = master.checked);
-            });
+                // Master-Checkbox
+                master && master.addEventListener("change", function(){
+                    tbody.querySelectorAll(\'input[type="checkbox"]\').forEach(cb => cb.checked = master.checked);
+                });
 
-            // Schnell-Tools
-            const selAll = document.getElementById("lvz-select-all");
-            const selNone = document.getElementById("lvz-select-none");
-            selAll && selAll.addEventListener("click", () => {
-                tbody.querySelectorAll(\'input[type="checkbox"]\').forEach(cb => cb.checked = true);
-                if (master) master.checked = true;
-            });
-            selNone && selNone.addEventListener("click", () => {
-                tbody.querySelectorAll(\'input[type="checkbox"]\').forEach(cb => cb.checked = false);
-                if (master) master.checked = false;
-            });
-            })();
+                // Schnell-Tools
+                const selAll = document.getElementById("lvz-select-all");
+                const selNone = document.getElementById("lvz-select-none");
+                selAll && selAll.addEventListener("click", () => {
+                    tbody.querySelectorAll(\'input[type="checkbox"]\').forEach(cb => cb.checked = true);
+                    if (master) master.checked = true;
+                });
+                selNone && selNone.addEventListener("click", () => {
+                    tbody.querySelectorAll(\'input[type="checkbox"]\').forEach(cb => cb.checked = false);
+                    if (master) master.checked = false;
+                });
+                })();
             </script>';
         } else {
             echo '<p>Keine Paare gefunden.</p>';

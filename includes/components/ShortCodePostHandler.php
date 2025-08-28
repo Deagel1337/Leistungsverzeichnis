@@ -156,4 +156,143 @@ class ShortcodePostHandler {
         }
         return false;
     }
+
+    /**
+     * Handler für das Einfügen ausgewählter Shortcodes
+     */
+    public function handleInsertSelectedShortcodesRequest(): bool {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['insert_selected_shortcodes'])) {
+            // Nonce-Prüfung
+            if (!wp_verify_nonce($_POST['lvz_nonce'] ?? '', 'lvz_insert_shortcodes')) {
+                $this->messages[] = [
+                    'type' => 'error',
+                    'content' => 'Sicherheitsprüfung fehlgeschlagen.'
+                ];
+                return true;
+            }
+
+            $selectedItems = $_POST['lvz_items'] ?? [];
+            
+            if (empty($selectedItems)) {
+                $this->messages[] = [
+                    'type' => 'warning',
+                    'content' => 'Keine Shortcodes ausgewählt.'
+                ];
+                return true;
+            }
+
+            $success = [];
+            $already = [];
+            $failed = [];
+
+            foreach ($selectedItems as $item) {
+                // Format: "shortcode|post_id"
+                $parts = explode('|', $item);
+                if (count($parts) !== 2) {
+                    continue;
+                }
+
+                $shortcode = sanitize_text_field($parts[0]);
+                $postId = intval($parts[1]);
+                
+                $shortcodePostPair = $this->logic->getShortCodePostPair($shortcode);
+                $post = get_post($postId);
+
+                if (!$shortcodePostPair || !$post) {
+                    $failed[] = $shortcode . ' → Post #' . $postId . ' (nicht gefunden)';
+                    continue;
+                }
+
+                if ($this->logic->checkIfShortcodeIsInserted($shortcodePostPair)) {
+                    $already[] = $shortcode . ' → ' . $post->post_title;
+                    continue;
+                }
+
+                if ($this->logic->insertShortCodeIntoPost($shortcodePostPair)) {
+                    $success[] = $shortcode . ' → ' . $post->post_title;
+                } else {
+                    $failed[] = $shortcode . ' → ' . $post->post_title;
+                }
+            }
+
+            // Ergebnis-Nachrichten
+            if (!empty($success)) {
+                $this->messages[] = [
+                    'type' => 'success',
+                    'content' => 'Erfolgreich eingefügt (' . count($success) . '):<br>' . implode('<br>', array_map('esc_html', $success))
+                ];
+            }
+            if (!empty($already)) {
+                $this->messages[] = [
+                    'type' => 'warning',
+                    'content' => 'Bereits vorhanden (' . count($already) . '):<br>' . implode('<br>', array_map('esc_html', $already))
+                ];
+            }
+            if (!empty($failed)) {
+                $this->messages[] = [
+                    'type' => 'error',
+                    'content' => 'Fehlgeschlagen (' . count($failed) . '):<br>' . implode('<br>', array_map('esc_html', $failed))
+                ];
+            }
+
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Handler für das Löschen ausgewählter Paare
+     */
+    public function handleDeleteSelectedPairsRequest(): bool {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_selected_pairs'])) {
+            $selectedItems = $_POST['lvz_items'] ?? [];
+            
+            if (empty($selectedItems)) {
+                $this->messages[] = [
+                    'type' => 'warning',
+                    'content' => 'Keine Paare zum Löschen ausgewählt.'
+                ];
+                return true;
+            }
+
+            $success = [];
+            $failed = [];
+
+            foreach ($selectedItems as $item) {
+                // Format: "shortcode|post_id"
+                $parts = explode('|', $item);
+                if (count($parts) !== 2) {
+                    continue;
+                }
+
+                $shortcode = sanitize_text_field($parts[0]);
+                $postId = intval($parts[1]);
+                $post = get_post($postId);
+                $postTitle = $post ? $post->post_title : "Post #$postId";
+
+                if ($this->logic->unpairShortCodeAndPost($shortcode)) {
+                    $success[] = $shortcode . ' → ' . $postTitle;
+                } else {
+                    $failed[] = $shortcode . ' → ' . $postTitle;
+                }
+            }
+
+            // Ergebnis-Nachrichten
+            if (!empty($success)) {
+                $this->messages[] = [
+                    'type' => 'success',
+                    'content' => 'Erfolgreich gelöscht (' . count($success) . '):<br>' . implode('<br>', array_map('esc_html', $success))
+                ];
+            }
+            if (!empty($failed)) {
+                $this->messages[] = [
+                    'type' => 'error',
+                    'content' => 'Löschen fehlgeschlagen (' . count($failed) . '):<br>' . implode('<br>', array_map('esc_html', $failed))
+                ];
+            }
+
+            return true;
+        }
+        return false;
+    }
 }

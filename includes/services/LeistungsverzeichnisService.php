@@ -25,19 +25,19 @@ class LeistungsverzeichnisService {
             $this->storage->saveAsOption();
         }
 
-        $this->storage->save_as_file();
+        $this->storage->saveAsFile();
     }
 
-    public function register_shortcodes(): bool {
+    public function registerShortcodes(): bool {
         // Die ShortCodes zum Leistungsverzeichnis werden von der JSON-Datei geladen
         // Damit die neuen ShortCodes registriert werden, muss die JSON-Datei aktualisiert werden
         // und die ShortCodes müssen erneut registriert werden
 
-        if(!$this->storage->does_json_file_exists()) {
-            $this->storage->save_as_file();
+        if(!$this->storage->doesJsonFileExists()) {
+            $this->storage->saveAsFile();
         }
 
-        $result_update = $this->storage->update_saved_file();
+        $result_update = $this->storage->updateSavedFile();
 
         if($result_update) {
             $uploadDir = wp_upload_dir();
