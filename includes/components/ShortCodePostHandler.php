@@ -157,9 +157,6 @@ class ShortcodePostHandler {
         return false;
     }
 
-    /**
-     * Handler für das Einfügen ausgewählter Shortcodes
-     */
     public function handleInsertSelectedShortcodesRequest(): bool {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['insert_selected_shortcodes'])) {
             // Nonce-Prüfung
@@ -240,9 +237,6 @@ class ShortcodePostHandler {
         return false;
     }
 
-    /**
-     * Handler für das Löschen ausgewählter Paare
-     */
     public function handleDeleteSelectedPairsRequest(): bool {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_selected_pairs'])) {
             $selectedItems = $_POST['lvz_items'] ?? [];

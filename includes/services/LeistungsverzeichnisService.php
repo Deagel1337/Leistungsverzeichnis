@@ -18,65 +18,85 @@ class LeistungsverzeichnisService {
         }
     }
 
-    public function save_json_and_file(string $optionName = '') {
-        if(strlen($optionName) > 0) {
-            $this->storage->saveAsOption($optionName);
+    /**
+     * Speichert den Inhalt von einem JSON-Objekt in einer lokalen Datei fürs Plugin
+     * 
+     * @param string $optionName Name der Option in Wordpress, wo der JSON-Inhalt abgespeichert werden soll
+     * @return bool Gibt zurück, ob das Speichern des JSON-Inhalts erfolgreich war
+     */
+    public function saveJsonToFile(string $optionName = ''): bool {
+        $result = false;
+
+        if (strlen($optionName) > 0) {
+            $result = $this->storage->saveAsOption($optionName);
         } else {
-            $this->storage->saveAsOption();
+            $result = $this->storage->saveAsOption();
         }
 
-        $this->storage->saveAsFile();
+        error_log('saveAsOption result: ' . var_export($result, true));
+
+        if (!$result) {
+            error_log("Could not save to WordPress options!");
+            return false;
+        }
+
+        $resultSaveToFile = $this->storage->saveAsFile();
+        
+        error_log('saveAsFile result: ' . var_export($resultSaveToFile, true));
+
+        if (!$resultSaveToFile) {
+            error_log("Could not save to file!");
+            return false;
+        }
+
+        return $resultSaveToFile;
     }
 
+    /**
+     *  Die ShortCodes zum Leistungsverzeichnis werden von der JSON-Datei geladen
+     *  Damit die neuen ShortCodes registriert werden, muss die JSON-Datei aktualisiert werden
+     *  und die ShortCodes müssen erneut registriert werden
+     * 
+     * @return bool Gibt zurück, ob das Updaten der JSON Datei erfolgreich war
+     */
     public function registerShortcodes(): bool {
-        // Die ShortCodes zum Leistungsverzeichnis werden von der JSON-Datei geladen
-        // Damit die neuen ShortCodes registriert werden, muss die JSON-Datei aktualisiert werden
-        // und die ShortCodes müssen erneut registriert werden
-
         if(!$this->storage->doesJsonFileExists()) {
-            $this->storage->saveAsFile();
+            if(!$this->storage->saveAsFile()) {
+                error_log('LeistungsverzeichnisService: Konnte JSON-Datei nicht erstellen.');
+                return false;
+            }
         }
 
-        $result_update = $this->storage->updateSavedFile();
+        $resultUpdate = $this->storage->updateSavedFile();
 
-        if($result_update) {
+        if($resultUpdate) {
             $uploadDir = wp_upload_dir();
-            $file_path = trailingslashit($uploadDir['basedir']) . 'leistungsverzeichnis/leistungsverzeichnis.json';
-            $shortcode_manager = new ShortcodeManager($file_path);
-            $shortcode_manager->createShortcodesFromJson();
-            $result_shortcode_register = $shortcode_manager->registerShortcodes();
-
-            if($result_shortcode_register) {
-                // Überprüfen, ob es neue ShortCodes gibt
-                // Wenn ja, dann ShortCode registrieren und eine Nachricht zurücksenden, dass neue ShortCodes vorhanden sind und eingerichtet werden sollen
-                // Im Admin-Menü soll es die Möglichkeit geben zu Entscheiden, ob bei neuen ShortCodes, die noch keinen Beitrag haben, 
-                // automatisch neue Beiträge erstellt und gepaired werden oder mann es manuell macht.
-                // Mal darüber nachdenken.
-                // Fürs erste reicht es, wenn die ShortCodes registriert werden
+            $filePath = trailingslashit($uploadDir['basedir']) . 'leistungsverzeichnis/leistungsverzeichnis.json';
+            
+            if(!file_exists($filePath)) {
+                error_log('LeistungsverzeichnisService: JSON-Datei nicht gefunden: ' . $filePath);
+                return false;
             }
-            else {
+            
+            $shortcodeManager = new ShortcodeManager($filePath);
+            $shortcodeManager->createShortcodesFromJson();
+            $resultShortcodeRegister = $shortcodeManager->registerShortcodes();
+
+
+            if(!$resultShortcodeRegister) {
                 error_log('ShortcodeManager: Fehler beim Registrieren der Shortcodes.');
                 return false;
             }
+            return true;
         }
-
-        return true;
+        else {
+            error_log('LeistungsverzeichnisService: Fehler beim Registrieren der Shortcodes.');
+            return false;
+        }
     }
 
-    public function create_posts_for_shortcodes(array $shortcodes): bool {
-        foreach($shortcodes as $shortcode) {
-            $result = wp_insert_post([
-                'post_title' => $shortcode['title'],
-                'post_content' => $shortcode['content'],
-                'post_status' => 'publish',
-                'post_type' => 'post',
-            ]);
-
-            if(is_wp_error($result)) {
-                error_log('Fehler beim Erstellen des Beitrags für Shortcode: ' . $shortcode['title']);
-                return false;
-            }
-        }
-        return true;
+    public function createPostsForShortcodes(array $shortcodes): bool {
+        error_log("createPostsForShortcodes wurde nicht implementiert");
+        return false;
     }
 }
