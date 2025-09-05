@@ -176,7 +176,7 @@ class ShortcodePostLogic {
         $result = wp_insert_post([
             'post_title' => $retrivedShortcode['leistung'],
             'post_content' => $shortcodeContent($retrivedShortcode),
-            'post_status' => 'publish',
+            'post_status' => 'draft',
             'post_type' => 'post',
             'meta_input' => [
                 'shortcode_name' => $shortcode,
