@@ -12,6 +12,12 @@ add_action('rest_api_init', function () {
         'methods' => 'POST',
         'callback' => __NAMESPACE__ . '\\lzvHandleShortcodeCallback',
         'permission_callback' => function () {
+            // Der Dev Modus wurde durch die wp-config.php aktiviert. Mehr dazu in der README.md
+            if(lzvIsDevMode()) {
+                return true;
+            }
+
+            // Für die Produktion. Wichtig ist, dass das der Dev-Modus ausgeschaltet ist, wenn man das Plugin in der Produktion benutzen will.
             return is_user_logged_in() && current_user_can('edit_posts');
         },
     ]);
@@ -33,8 +39,24 @@ function lzvHandleShortcodeCallback(WP_REST_Request $request) {
         }
     
         return new WP_REST_Response(['message' => 'Shortcodes wurden erstellt.'], 200);
-    } catch (Exception $e) {
+    } catch (\Exception $e) {
         error_log("Erstellen und Regisitrieren der Shortcodes ist fehlgeschlagen!");
+        
+        if(lzvIsDevMode()) {
+            return new WP_REST_Response(['message' => 'Shortcodes wurden nicht erstellt',
+                                         'error' => $e->getMessage(),
+                                         'trace' => $e->getTraceAsString
+                                        ], 500);
+        }
+        
         return new WP_REST_Response(['message' => 'Shortcodes wurden nicht erstellt!'], 500);
     }
+}
+
+function lzvIsDevMode() {
+    if(defined('LZV_DEV_MODE') && LZV_DEV_MODE === true){
+        error_log('⚠️ WARNUNG: Leistungsverzeichnis läuft im DEV-MODUS mit deaktivierter API-Authentifizierung!');
+        return true;
+    }
+    return false;
 }
