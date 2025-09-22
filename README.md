@@ -16,7 +16,7 @@ Achte darauf, dass der Dev-Modus nicht in der Produktion aktiviert ist.
 In der `wp-config.php` muss folgende Zeile hinzugefügt werden:
 
 ```php
-define('LEISTUNGSVERZEICHNIS_DEV_MODE', true);
+define('LZV_DEV_MODE', true);
 ```
 
 Mit dem Dev-Modus ist die Routen-Authentikation ausgeschaltet. Der Dev-Modus soll nur in der Entwicklung eingesetzt werden.
