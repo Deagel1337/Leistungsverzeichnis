@@ -95,7 +95,7 @@ class JsonOptionAndFileStorage {
      * Löscht ein Shortcode-Post-Paar aus der Option.
      *
      * @param string $shortcode Der Shortcode, dessen Paar gelöscht werden soll.
-     * @param string $optionName Name der Option, die den JSON-Inhalt speichert
+     * @param string $optionName Name der Option, die den JSON-Inhalt speichert, Standardnamen für die Option ist 'leistungsverzeichnis_json'
      * @return bool true bei Erfolg, false bei Fehlern
      */
     public function deleteShortcodePostPair($shortcode, $optionName = 'leistungsverzeichnis_json'): bool {
@@ -122,7 +122,7 @@ class JsonOptionAndFileStorage {
     }
 
     /**
-     * @param string $optionName Name der Option, die den JSON-Inhalt speichert
+     * @param string $optionName Name der Option, die den JSON-Inhalt speichert. Standardnamen für die Option ist 'leistungsverzeichnis_json'
      * @return array Array mit allen Shortcode-Post-Paaren
      */
     public function getAllShortCodePostPairs($optionName = 'leistungsverzeichnis_json'): array {
@@ -130,7 +130,7 @@ class JsonOptionAndFileStorage {
     }
 
     /**
-     * @param string $filename Dateiname der JSON-Datei
+     * @param string $filename Dateiname der JSON-Datei. Standardwert für diesen Parameter ist 'leistungsverzechnis.json'
      * @return bool|string Pfad zur Datei bei Erfolg, false bei Fehlern
      */
     public function saveAsFile(string $filename = 'leistungsverzeichnis.json'): bool | string {
@@ -153,7 +153,7 @@ class JsonOptionAndFileStorage {
     }
 
     /**
-     * @param string $filename Dateiname der JSON-Datei
+     * @param string $filename Dateiname der JSON-Datei. Standardwert für diesen Parameter ist 'leistungsverzechnis.json'
      * @return bool true bei Erfolg, false bei Fehlern
      */
     public function updateSavedFile(string $filename = 'leistungsverzeichnis.json'): bool {
