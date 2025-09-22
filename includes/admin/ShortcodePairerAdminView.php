@@ -61,7 +61,7 @@ function getShortcodes(): array {
 }
 
 function renderPluginReadme(JsonOptionAndFileStorage $jsonStorage) {
-    $hasJsonData = !empty($jsonStorage->getCurrentJson());
+    $hasJsonData = !empty($jsonStorage->doesJsonFileExists());
     $shortcodeCount = count(ShortcodePostLogic::filterCustomRegisteredShortcodes());
     $permalinkStructure = get_option('permalink_structure');
 
