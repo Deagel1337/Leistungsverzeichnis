@@ -12,10 +12,10 @@ class JsonOptionAndFileStorage {
         } elseif (is_string($jsonData)) {
             $this->json = json_decode($jsonData, true);
             if (json_last_error() !== JSON_ERROR_NONE) {
-                throw new InvalidArgumentException('Ungültiges JSON übergeben');
+                throw new \InvalidArgumentException('Ungültiges JSON übergeben');
             }
         } else {
-            throw new InvalidArgumentException('JSON muss ein Array oder String sein');
+            throw new \InvalidArgumentException('JSON muss ein Array oder String sein');
         }
     }
 
@@ -176,10 +176,16 @@ class JsonOptionAndFileStorage {
     }
     
     /**
+     * Setze das Array im Objekt. Leere Arrays werden abgelehnt
      * @param array $json JSON-Daten als Array
      * @return bool true bei Erfolg, false bei Fehlern
+     * 
      */
     public function setJson(array $json): bool {
+        if(empty($json)) {
+            return false;
+        }
+
         $this->json = $json;
         return true;
     }
@@ -203,6 +209,11 @@ class JsonOptionAndFileStorage {
         return $jsonParsed;
     }
 
+    /**
+     * @param string $filePath Pfad zur JSON-Datei
+     * @return bool Gib true oder false zurück, bedeutet er überprüft, ob die Datei im Upload-Verzeichnis
+     * vorhanden ist
+     */
     public function doesJsonFileExists(string $filePath = 'leistungsverzeichnis.json'): bool {
         $uploadDir = wp_upload_dir();
         $baseDir = trailingslashit($uploadDir['basedir']) . 'leistungsverzeichnis/';
