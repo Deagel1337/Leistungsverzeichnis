@@ -134,7 +134,6 @@ class ShortcodePostHandler {
         return false;
     }
 
-    // TODO: createPostForShortcode implementieren
     public function handlePostRequest(): bool {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_post'])) {
             $selectedShortcode = isset($_POST['selected_shortcode']) ? sanitize_text_field($_POST['selected_shortcode']) : '';

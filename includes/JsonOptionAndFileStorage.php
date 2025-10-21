@@ -64,13 +64,13 @@ class JsonOptionAndFileStorage {
     /**
      * Speichert ein Shortcode-Post-Paar in der Option.
      *
-     * @param array $short_code_post_pair Das Shortcode-Post-Paar, das gespeichert werden soll
+     * @param array $shortcode_post_pair Das Shortcode-Post-Paar, das gespeichert werden soll
      * @param string $optionName Name der Option, die den JSON-Inhalt speichert
      * @return bool true bei Erfolg, false bei Fehlern
      */
-    public function saveShortcodePostPair($short_code_post_pair, $optionName = 'leistungsverzeichnis_json'): bool {
+    public function saveShortcodePostPair($shortcode_post_pair, $optionName = 'leistungsverzeichnis_json'): bool {
         $existing = get_option($optionName, []);
-        $existing[] = $short_code_post_pair;
+        $existing[] = $shortcode_post_pair;
         return update_option($optionName, $existing);
     }
 

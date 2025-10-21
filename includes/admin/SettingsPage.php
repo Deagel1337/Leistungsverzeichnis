@@ -76,12 +76,12 @@ function wporgOptionsPageRender() {
 }
 
 function renderRegisteredShortcodes() {
-    $short_codes = array_keys($GLOBALS['shortcode_tags']);
+    $shortcodes = array_keys($GLOBALS['shortcode_tags']);
 
     echo '<div class="shortcode-list">';
     echo '<h2>Registrierte Shortcodes</h2>';
     echo '<ul style="list-style: none; padding-left: 0;">';
-    foreach ($short_codes as $shortcode) {
+    foreach ($shortcodes as $shortcode) {
         echo '<li>' . esc_html($shortcode) . '</li>';
     }
     echo '</ul>';

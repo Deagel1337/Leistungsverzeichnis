@@ -228,9 +228,10 @@ function renderShortcodePairerComponent() {
     $posts = get_posts([
         'post_type'      => 'post',
         'posts_per_page' => -1,
+        'post_status'    => ['publish', 'draft', 'pending', 'future']
     ]);
     // Handler ausführen
-    $shortcodePostPairer = new ShortcodePostsPairer($jsonStorage, $posts, $shortcodes, 'short_code_pairs');
+    $shortcodePostPairer = new ShortcodePostsPairer($jsonStorage, $posts, $shortcodes, 'shortcode_pairs');
     // TODO: Alle Handler zusammenfassen
     $postHandled = $shortcodePostPairer->handlePostRequest();
     $pairHandled = $shortcodePostPairer->handlePairRequest();

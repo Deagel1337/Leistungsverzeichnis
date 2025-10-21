@@ -12,7 +12,7 @@ class ShortcodePostsPairer {
     private $handler;
     private $renderer;
 
-    public function __construct(JsonOptionAndFileStorage $json_storage, $posts, $short_codes, $optionName) {
+    public function __construct(JsonOptionAndFileStorage $json_storage, $posts, $shortcodes, $optionName) {
         $this->logic = new ShortcodePostLogic($json_storage, $optionName);
         $this->handler = new ShortcodePostHandler($this->logic);
         $this->renderer = new ShortcodePostRenderer($this->logic);
