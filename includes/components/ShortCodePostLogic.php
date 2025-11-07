@@ -197,13 +197,12 @@ class ShortcodePostLogic {
 
     /**
      * Filtert nur die eigenen registrierten Shortcodes aus den globalen WordPress Shortcodes.
-     *
      * @param array $shortcodes Alle verfügbaren Shortcodes (optional)
      * @return array Gefilterte Liste nur der eigenen Shortcodes
      */
     public static function filterCustomRegisteredShortcodes(): array {
         global $shortcode_tags;
-        
+    
         if (empty($shortcode_tags)) {
             return [];
         }
@@ -216,7 +215,19 @@ class ShortcodePostLogic {
         $shortcodeManager->createShortcodesFromJson();
         $yourShortcodes = array_keys($shortcodeManager->getPreparedShortcodes());
         
-        // Rückgabe: Nur die Shortcodes, die sowohl registriert als auch deine eigenen sind
-        return array_intersect($allRegisteredShortcodes, $yourShortcodes);
+        // Shortcodes, die sowohl registriert als auch deine eigenen sind
+        $customShortcodes = array_intersect($allRegisteredShortcodes, $yourShortcodes);
+        
+        // Hole bereits gepaarte Shortcodes
+        $jsonStorage = new JsonOptionAndFileStorage();
+        $logic = new self($jsonStorage, 'shortcode_pairs');
+        $pairedShortcodes = array_column($logic->getAllPairs(), 'shortcode');
+        
+        // Entferne gepaarte Shortcodes aus der Liste
+        $filteredShortcodes = array_filter($customShortcodes, function($shortcode) use ($pairedShortcodes) {
+            return !in_array($shortcode, $pairedShortcodes);
+        });
+        
+        return array_values($filteredShortcodes);
     }
 }
