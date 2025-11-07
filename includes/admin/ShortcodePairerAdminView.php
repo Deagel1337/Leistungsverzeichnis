@@ -186,7 +186,29 @@ function renderPluginReadme(JsonOptionAndFileStorage $jsonStorage) {
                     <div class="requirement-details">Ältere Versionen funktionieren, aber mit eingeschränkten Features</div>
                 </li>
             </ul>
-            
+            <div style="margin-top: 15px; padding: 10px; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 0 4px 4px 0;">
+                <form method="POST" action="">
+                    ' . wp_nonce_field('shortcode_settings_action', 'shortcode_settings_nonce', true, false) . '
+                    <label for="keep_shortcodes_after_uninstall">
+                        <input 
+                            type="checkbox" 
+                            id="keep_shortcodes_after_uninstall" 
+                            name="keep_shortcodes_after_uninstall" 
+                            value="1"
+                            ' . checked(get_option('keep_shortcodes_after_uninstall', false), true, false) . '
+                        >
+                        Sollen nach dem Deinstallieren des Plugins die Shortcodes in den Posts bleiben?
+                    </label>
+                    <p style="margin: 10px 0 0 25px; font-size: 12px; color: #666;">
+                        <strong>Hinweis:</strong> Wenn deaktiviert, werden Shortcodes beim Löschen aus Posts entfernt.
+                    </p>
+                    <p style="margin-top: 10px;">
+                        <button type="submit" name="save_shortcode_settings" class="button button-primary">
+                            Einstellung speichern
+                        </button>
+                    </p>
+                </form>
+            </div>
             <div style="margin-top: 15px; padding: 10px; background: #e7f3ff; border-left: 4px solid #2196F3; border-radius: 0 4px 4px 0;">
                 <strong>💡 Tipp:</strong> Alle grünen Häkchen bedeuten, dass Sie bereit sind, Shortcode-Post-Paare zu erstellen!
             </div>
@@ -222,7 +244,29 @@ function renderPluginReadme(JsonOptionAndFileStorage $jsonStorage) {
 }
 
 function renderShortcodePairerComponent() {
+       // Checkbox-Einstellung verarbeiten
+    if (isset($_POST['save_shortcode_settings'])) {
+        // Nonce-Prüfung für Sicherheit
+        if (!isset($_POST['shortcode_settings_nonce']) || 
+            !wp_verify_nonce($_POST['shortcode_settings_nonce'], 'shortcode_settings_action')) {
+            wp_die('Sicherheitsüberprüfung fehlgeschlagen!');
+        }
+
+        // Checkbox-Wert speichern (wenn nicht gesetzt = false)
+        $keep_shortcodes = isset($_POST['keep_shortcodes_after_uninstall']) ? true : false;
+        update_option('keep_shortcodes_after_uninstall', $keep_shortcodes);
+
+        // Erfolgsmeldung hinzufügen
+        add_settings_error(
+            'shortcode_settings',
+            'settings_updated',
+            'Einstellungen wurden gespeichert.',
+            'success'
+        );
+    }
+
     ob_start();
+
     $shortcodes = getShortcodes();
     $jsonStorage = new JsonOptionAndFileStorage();
     $posts = get_posts([
@@ -230,6 +274,7 @@ function renderShortcodePairerComponent() {
         'posts_per_page' => -1,
         'post_status'    => ['publish', 'draft', 'pending', 'future']
     ]);
+
     // Handler ausführen
     $shortcodePostPairer = new ShortcodePostsPairer($jsonStorage, $posts, $shortcodes, 'shortcode_pairs');
     // TODO: Alle Handler zusammenfassen

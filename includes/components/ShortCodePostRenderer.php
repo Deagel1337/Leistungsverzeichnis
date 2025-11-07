@@ -30,7 +30,7 @@ class ShortcodePostRenderer {
                     echo '<label class="lvz-form-label">Info:</label>';
                     echo '<span style="font-style: italic; color: #666;" class="lvz-placeholder-span">Erstellt automatisch einen neuen Beitrag</span>';
                 echo '</div>';
-
+                
                 echo '<input type="submit" name="create_post" value="Beitrag erstellen" class="button button-secondary">';
             echo '</form>';
         echo '</div>';
