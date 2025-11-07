@@ -100,27 +100,115 @@ class JsonOptionAndFileStorage {
      */
     public function deleteShortcodePostPair($shortcode, $optionName = 'leistungsverzeichnis_json'): bool {
         $existing = get_option($optionName, []);
-    
-        foreach ($existing as $key => $pair) {
-            if ($pair['shortcode'] === $shortcode) {
-                error_log("Lösche Shortcode-Post-Paar: " . $pair['shortcode']);
-                unset($existing[$key]);
-                $updated_result = update_option($optionName, $existing);
-    
-                if (!$updated_result) {
-                    error_log("Fehler beim Löschen des Shortcode-Post-Paares: " . $pair['shortcode']);
-                    return false;
-                }
-    
-                return true;
+        
+        // Suche das Paar
+        $pairKey = null;
+        $pair = null;
+        
+        foreach ($existing as $key => $currentPair) {
+            if ($currentPair['shortcode'] === $shortcode) {
+                $pairKey = $key;
+                $pair = $currentPair;
+                break;
             }
         }
-    
-        error_log("Shortcode " . $shortcode . " existiert nicht.");
-    
-        return false;
+        
+        // Paar nicht gefunden
+        if ($pairKey === null) {
+            error_log("Shortcode '{$shortcode}' existiert nicht.");
+            return false;
+        }
+        
+        // Lösche Shortcode aus dem Beitrag
+        error_log("Lösche Shortcode-Post-Paar: {$pair['shortcode']}");
+        if (!$this->deleteShortcodeFromPost($pair)) {
+            error_log("Fehler beim Löschen des Shortcodes aus dem Beitrag: {$pair['shortcode']}");
+            return false;
+        }
+        
+        // Entferne Paar aus dem Array
+        unset($existing[$pairKey]);
+        
+        // Aktualisiere Option
+        if (!update_option($optionName, array_values($existing))) {
+            error_log("Fehler beim Aktualisieren der Option nach Löschung: {$pair['shortcode']}");
+            return false;
+        }
+        
+        return true;
     }
 
+    private function deleteShortcodeFromPost($shortcodePostPair): bool
+    {
+        if (empty($shortcodePostPair['post_id']) || empty($shortcodePostPair['shortcode'])) {
+            return false;
+        }
+
+        $postId    = (int) $shortcodePostPair['post_id'];
+        $shortcode = (string) $shortcodePostPair['shortcode'];
+
+        $post = get_post($postId);
+        if ( ! $post || 'revision' === $post->post_type) {
+            return false;
+        }
+
+        // Shortcode-Tag sauber extrahieren (falls jemand "[mein_shortcode]" übergibt)
+        $tag = trim($shortcode);
+        $tag = trim($tag, "[]/ \t\n\r\0\x0B");
+        // sehr konservative Validierung des Tag-Namens
+        if ($tag === '' || !preg_match('/^[A-Za-z0-9_:-]+$/', $tag)) {
+            return false;
+        }
+
+        $original = (string) $post->post_content;
+        $content  = $original;
+
+        // 1) Klassische Shortcodes entfernen (umschließend und selbstschließend)
+        if (function_exists('get_shortcode_regex')) {
+            $pattern = get_shortcode_regex([$tag]);
+            // Entfernt ALLE Vorkommen
+            $content = preg_replace('/' . $pattern . '/s', '', $content);
+        } else {
+            // Fallback für extrem alte WP-Versionen
+            $tagQuoted = preg_quote($tag, '/');
+            // umschließend: [tag ...]...[/tag]
+            $content = preg_replace('/\['.$tagQuoted.'(?:\s+[^\]]*)?\](.*?)\[\/'.$tagQuoted.'\]/si', '', $content);
+            // selbstschließend: [tag ...] oder [tag ... /]
+            $content = preg_replace('/\['.$tagQuoted.'(?:\s+[^\]]*)?\/?\]/si', '', $content);
+        }
+
+        // 2) Ganzen Gutenberg-Shortcode-Block entfernen, wenn er genau diesen Shortcode enthält
+        //    <!-- wp:shortcode --> [mein_shortcode ...] <!-- /wp:shortcode -->
+        $tagQuotedForBlock = preg_quote($tag, '/');
+        $content = preg_replace(
+            '/<!--\s*wp:shortcode\s*-->.*?\['.$tagQuotedForBlock.'(?:\s+[^\]]*)?\/?\].*?<!--\s*\/wp:shortcode\s*-->[\r\n]*/si',
+            '',
+            $content
+        );
+
+        // 3) Aufräumen: übermäßige Leerzeilen reduzieren
+        $content = preg_replace("/\n{3,}/", "\n\n", $content);
+
+        if ($content === $original) {
+            return false;
+        }
+
+        $result = wp_update_post(
+            [
+                'ID'           => $postId,
+                'post_content' => $content,
+            ],
+            true // WP_Error bei Fehlern
+        );
+
+        if (is_wp_error($result)) {
+            error_log('Shortcode entfernen fehlgeschlagen: ' . $result->get_error_message());
+            return false;
+        }
+
+        return true;
+    }
+    
     /**
      * @param string $optionName Name der Option, die den JSON-Inhalt speichert. Standardnamen für die Option ist 'leistungsverzeichnis_json'
      * @return array Array mit allen Shortcode-Post-Paaren
