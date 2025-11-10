@@ -138,16 +138,34 @@ class ShortcodePostHandler {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_post'])) {
             $selectedShortcode = isset($_POST['selected_shortcode']) ? sanitize_text_field($_POST['selected_shortcode']) : '';
             
-            $result = $this->logic->createPostForShortcode($selectedShortcode);
-
-            if($result) {
+            if (empty($selectedShortcode)) {
                 $this->messages[] = [
-                    'type' => 'success',
-                    'content' => 'Beitrag wurde erfolgreich erstellt!'
+                    'type' => 'error',
+                    'content' => 'Kein Shortcode ausgewählt.'
                 ];
                 return true;
             }
-            else {
+            
+            // ✅ Erstelle Post und erhalte Post-ID
+            $postId = $this->logic->createPostForShortcode($selectedShortcode);
+
+            if ($postId && is_numeric($postId)) {
+                // ✅ Erstelle automatisch das Paar
+                $pairCreated = $this->logic->pairShortCodeAndPost($selectedShortcode, $postId);
+                
+                if ($pairCreated) {
+                    $this->messages[] = [
+                        'type' => 'success',
+                        'content' => "Beitrag und Paar für Shortcode '{$selectedShortcode}' erfolgreich erstellt (Post-ID: {$postId})!"
+                    ];
+                } else {
+                    $this->messages[] = [
+                        'type' => 'warning',
+                        'content' => "Beitrag erstellt (ID: {$postId}), aber Paar konnte nicht gespeichert werden."
+                    ];
+                }
+                return true;
+            } else {
                 $this->messages[] = [
                     'type' => 'error',
                     'content' => 'Fehler beim Erstellen des Beitrags.'

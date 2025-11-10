@@ -8,7 +8,7 @@ use Yehor\Leistungsverzeichnis\shortcode\ShortcodeManager;
 class ShortcodePostLogic {
     private $jsonStorage;
     private $optionName;
-
+    
     public function __construct(JsonOptionAndFileStorage $jsonStorage, $optionName) {
         $this->jsonStorage = $jsonStorage;
         $this->optionName = $optionName;
@@ -173,11 +173,15 @@ class ShortcodePostLogic {
             return false;
         }
 
+        $standardCategoryName = 'leistungen';
+        $standardCategory = $this->getCategory($standardCategoryName);
+
         $result = wp_insert_post([
             'post_title' => $retrivedShortcode['leistung'],
             'post_content' => $shortcodeContent($retrivedShortcode),
             'post_status' => 'draft',
             'post_type' => 'post',
+            'post_category' => [$standardCategory],
             'meta_input' => [
                 'shortcode_name' => $shortcode,
                 'schnittstelle' => $retrivedShortcode['schnittstelle'],
@@ -190,10 +194,26 @@ class ShortcodePostLogic {
             return false;
         }
 
+        $pairCreated = $this->pairShortCodeAndPost($shortcode, $result);
+
+        if(!$pairCreated) {
+            error_log('Warnung: Beitrag erstellt, aber Paar konnte nicht gespeichert werden.');
+        }
+        
         error_log('Beitrag erfolgreich erstellt für Shortcode: ' . $retrivedShortcode['leistung'] . ' (ID: ' . $result . ')');
-        return true;
+        return $result;
     }
 
+    private function getCategory(string $categoryName): int {
+        $category = get_term_by('name', $categoryName, 'category');
+
+        if ($category && !is_wp_error($category)) {
+            return $category->term_id;
+        }
+
+        error_log('Kategorie "' . $categoryName . '" nicht gefunden. Verwende Standard-Kategorie.');
+        return 1;
+    }
 
     /**
      * Filtert nur die eigenen registrierten Shortcodes aus den globalen WordPress Shortcodes.
@@ -230,4 +250,39 @@ class ShortcodePostLogic {
         
         return array_values($filteredShortcodes);
     }
+
+    /**
+ * Löscht ein Shortcode-Post-Paar anhand der Post-ID
+ * 
+ * @param int $postId Die ID des gelöschten Posts
+ * @param string $optionName Name der Option mit den Paaren
+ * @return bool true bei Erfolg, false wenn Paar nicht gefunden
+ */
+public function deleteShortcodePostPairByPostId(int $postId, string $optionName = 'shortcode_pairs'): bool {
+    $existing = get_option($optionName, []);
+    $found = false;
+    
+    foreach ($existing as $key => $pair) {
+        if (isset($pair['post_id']) && (int)$pair['post_id'] === $postId) {
+            error_log("Lösche Shortcode-Post-Paar für Post-ID {$postId}: {$pair['shortcode']}");
+            
+            // Entferne aus Array
+            unset($existing[$key]);
+            $found = true;
+            break; // Ein Post kann nur in einem Paar sein
+        }
+    }
+    
+    if (!$found) {
+        return false; // Kein Paar für diese Post-ID gefunden
+    }
+    
+    // Aktualisiere Option (Array neu indizieren)
+    if (!update_option($optionName, array_values($existing))) {
+        error_log("Fehler beim Aktualisieren der Option nach Löschung von Post-ID {$postId}");
+        return false;
+    }
+    
+    return true;
+}
 }

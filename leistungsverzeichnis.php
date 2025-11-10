@@ -42,3 +42,15 @@ add_action('init', function() {
         }
     }
 });
+
+add_action('before_delete_post', function ($postId) {
+    $jsonStorage = new \Yehor\Leistungsverzeichnis\JsonOptionAndFileStorage([]);
+    $logic = new \Yehor\Leistungsverzeichnis\components\ShortcodePostLogic($jsonStorage, 'shortcode_pairs');
+    
+    // Finde das Paar anhand der Post-ID und lösche es
+    $result = $logic->deleteShortcodePostPairByPostId($postId);
+    
+    if ($result) {
+        error_log("Shortcode-Post-Paar für Post-ID {$postId} wurde automatisch gelöscht.");
+    }
+});

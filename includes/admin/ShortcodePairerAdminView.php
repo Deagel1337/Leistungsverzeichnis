@@ -186,29 +186,34 @@ function renderPluginReadme(JsonOptionAndFileStorage $jsonStorage) {
                     <div class="requirement-details">Ältere Versionen funktionieren, aber mit eingeschränkten Features</div>
                 </li>
             </ul>
-            <div style="margin-top: 15px; padding: 10px; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 0 4px 4px 0;">
-                <form method="POST" action="">
-                    ' . wp_nonce_field('shortcode_settings_action', 'shortcode_settings_nonce', true, false) . '
-                    <label for="keep_shortcodes_after_uninstall">
-                        <input 
-                            type="checkbox" 
-                            id="keep_shortcodes_after_uninstall" 
-                            name="keep_shortcodes_after_uninstall" 
-                            value="1"
-                            ' . checked(get_option('keep_shortcodes_after_uninstall', false), true, false) . '
-                        >
-                        Sollen nach dem Deinstallieren des Plugins die Shortcodes in den Posts bleiben?
-                    </label>
-                    <p style="margin: 10px 0 0 25px; font-size: 12px; color: #666;">
-                        <strong>Hinweis:</strong> Wenn deaktiviert, werden Shortcodes beim Löschen aus Posts entfernt.
-                    </p>
-                    <p style="margin-top: 10px;">
-                        <button type="submit" name="save_shortcode_settings" class="button button-primary">
-                            Einstellung speichern
-                        </button>
-                    </p>
-                </form>
-            </div>
+            <details class="api-info" style="margin-top: 15px; padding: 10px; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 0 4px 4px 0;">
+                <summary style="cursor: pointer; font-weight: bold; padding: 8px 0; user-select: none; color: #856404;">
+                    ⚙️ Deinstallations-Einstellungen
+                </summary>
+                <div style="margin-top: 10px;">
+                    <form method="POST" action="">
+                        ' . wp_nonce_field('shortcode_settings_action', 'shortcode_settings_nonce', true, false) . '
+                        <label for="keep_shortcodes_after_uninstall">
+                            <input 
+                                type="checkbox" 
+                                id="keep_shortcodes_after_uninstall" 
+                                name="keep_shortcodes_after_uninstall" 
+                                value="1"
+                                ' . checked(get_option('keep_shortcodes_after_uninstall', false), true, false) . '
+                            >
+                            Sollen nach dem Deinstallieren des Plugins die Shortcodes in den Posts bleiben?
+                        </label>
+                        <p style="margin: 10px 0 0 25px; font-size: 12px; color: #666;">
+                            <strong>Hinweis:</strong> Wenn deaktiviert, werden Shortcodes beim Löschen durch ihren gerenderten Inhalt ersetzt.
+                        </p>
+                        <p style="margin-top: 10px;">
+                            <button type="submit" name="save_shortcode_settings" class="button button-primary">
+                                Einstellung speichern
+                            </button>
+                        </p>
+                    </form>
+                </div>
+            </details>
             <div style="margin-top: 15px; padding: 10px; background: #e7f3ff; border-left: 4px solid #2196F3; border-radius: 0 4px 4px 0;">
                 <strong>💡 Tipp:</strong> Alle grünen Häkchen bedeuten, dass Sie bereit sind, Shortcode-Post-Paare zu erstellen!
             </div>
@@ -277,7 +282,7 @@ function renderShortcodePairerComponent() {
 
     // Handler ausführen
     $shortcodePostPairer = new ShortcodePostsPairer($jsonStorage, $posts, $shortcodes, 'shortcode_pairs');
-    // TODO: Alle Handler zusammenfassen
+    // TODO: Alle Handler zusammenfassen. Reflejction in Wordpress anschauen
     $postHandled = $shortcodePostPairer->handlePostRequest();
     $pairHandled = $shortcodePostPairer->handlePairRequest();
     $allPairHandled = $shortcodePostPairer->handleAllPairRequest();
