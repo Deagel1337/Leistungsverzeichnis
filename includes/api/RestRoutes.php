@@ -45,7 +45,7 @@ function lzvHandleShortcodeCallback(WP_REST_Request $request) {
         if(lzvIsDevMode()) {
             return new WP_REST_Response(['message' => 'Shortcodes wurden nicht erstellt',
                                          'error' => $e->getMessage(),
-                                         'trace' => $e->getTraceAsString
+                                         'trace' => $e->getTraceAsString()
                                         ], 500);
         }
         

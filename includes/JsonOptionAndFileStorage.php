@@ -99,7 +99,13 @@ class JsonOptionAndFileStorage {
      * @return bool true bei Erfolg, false bei Fehlern
      */
     public function deleteShortcodePostPair($shortcode, $optionName = 'leistungsverzeichnis_json'): bool {
+        error_log("=== DELETE PAIR DEBUG ===");
+        error_log("Shortcode: " . $shortcode);
+        error_log("Option Name: " . $optionName);
+        
         $existing = get_option($optionName, []);
+        error_log("Existing pairs count: " . count($existing));
+        error_log("Existing pairs: " . print_r($existing, true));
         
         // Suche das Paar
         $pairKey = null;
@@ -121,9 +127,11 @@ class JsonOptionAndFileStorage {
         
         // Lösche Shortcode aus dem Beitrag
         error_log("Lösche Shortcode-Post-Paar: {$pair['shortcode']}");
+        
         if (!$this->deleteShortcodeFromPost($pair)) {
             error_log("Fehler beim Löschen des Shortcodes aus dem Beitrag: {$pair['shortcode']}");
-            return false;
+        } else {
+            error_log('✅ Shortcode erfolgreich aus Post entfernt.');
         }
         
         // Entferne Paar aus dem Array

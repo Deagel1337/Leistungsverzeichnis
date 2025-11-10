@@ -252,37 +252,37 @@ class ShortcodePostLogic {
     }
 
     /**
- * Löscht ein Shortcode-Post-Paar anhand der Post-ID
- * 
- * @param int $postId Die ID des gelöschten Posts
- * @param string $optionName Name der Option mit den Paaren
- * @return bool true bei Erfolg, false wenn Paar nicht gefunden
- */
-public function deleteShortcodePostPairByPostId(int $postId, string $optionName = 'shortcode_pairs'): bool {
-    $existing = get_option($optionName, []);
-    $found = false;
-    
-    foreach ($existing as $key => $pair) {
-        if (isset($pair['post_id']) && (int)$pair['post_id'] === $postId) {
-            error_log("Lösche Shortcode-Post-Paar für Post-ID {$postId}: {$pair['shortcode']}");
-            
-            // Entferne aus Array
-            unset($existing[$key]);
-            $found = true;
-            break; // Ein Post kann nur in einem Paar sein
+     * Löscht ein Shortcode-Post-Paar anhand der Post-ID
+     * 
+     * @param int $postId Die ID des gelöschten Posts
+     * @param string $optionName Name der Option mit den Paaren
+     * @return bool true bei Erfolg, false wenn Paar nicht gefunden
+     */
+    public function deleteShortcodePostPairByPostId(int $postId, string $optionName = 'shortcode_pairs'): bool {
+        $existing = get_option($optionName, []);
+        $found = false;
+        
+        foreach ($existing as $key => $pair) {
+            if (isset($pair['post_id']) && (int)$pair['post_id'] === $postId) {
+                error_log("Lösche Shortcode-Post-Paar für Post-ID {$postId}: {$pair['shortcode']}");
+                
+                // Entferne aus Array
+                unset($existing[$key]);
+                $found = true;
+                break; // Ein Post kann nur in einem Paar sein
+            }
         }
+        
+        if (!$found) {
+            return false; // Kein Paar für diese Post-ID gefunden
+        }
+        
+        // Aktualisiere Option (Array neu indizieren)
+        if (!update_option($optionName, array_values($existing))) {
+            error_log("Fehler beim Aktualisieren der Option nach Löschung von Post-ID {$postId}");
+            return false;
+        }
+        
+        return true;
     }
-    
-    if (!$found) {
-        return false; // Kein Paar für diese Post-ID gefunden
-    }
-    
-    // Aktualisiere Option (Array neu indizieren)
-    if (!update_option($optionName, array_values($existing))) {
-        error_log("Fehler beim Aktualisieren der Option nach Löschung von Post-ID {$postId}");
-        return false;
-    }
-    
-    return true;
-}
 }
