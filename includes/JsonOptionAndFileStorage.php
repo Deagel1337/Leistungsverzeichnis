@@ -146,8 +146,7 @@ class JsonOptionAndFileStorage {
         return true;
     }
 
-    private function deleteShortcodeFromPost($shortcodePostPair): bool
-    {
+    private function deleteShortcodeFromPost($shortcodePostPair): bool {
         if (empty($shortcodePostPair['post_id']) || empty($shortcodePostPair['shortcode'])) {
             return false;
         }
