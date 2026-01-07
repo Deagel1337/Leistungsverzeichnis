@@ -6,7 +6,7 @@ if(!defined('WP_UNINSTALL_PLUGIN')) {
 
 require_once plugin_dir_path(__FILE__) . 'vendor/autoload.php';
 
-use Yehor\Leistungsverzeichnis\JsonOptionAndFileStorage;
+use EBS\Leistungsverzeichnis\JsonOptionAndFileStorage;
 
 $optionName = 'leistungsverzeichnis_json';
 $pairsOptionName = 'shortcode_pairs';

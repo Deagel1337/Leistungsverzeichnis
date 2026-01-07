@@ -1,7 +1,7 @@
 <?php
-namespace Yehor\Leistungsverzeichnis\api;
+namespace EBS\Leistungsverzeichnis\api;
 
-use Yehor\Leistungsverzeichnis\services\LeistungsverzeichnisService;
+use EBS\Leistungsverzeichnis\services\LeistungsverzeichnisService;
 use WP_REST_Request;
 use WP_REST_Response;
 

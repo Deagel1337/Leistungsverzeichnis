@@ -1,8 +1,8 @@
 <?php
 
-namespace Yehor\Leistungsverzeichnis\components;
+namespace EBS\Leistungsverzeichnis\components;
 
-use Yehor\Leistungsverzeichnis\JsonOptionAndFileStorage;
+use EBS\Leistungsverzeichnis\JsonOptionAndFileStorage;
 
 class ShortcodePostRenderer {
     private $logic;

@@ -1,5 +1,5 @@
 <?php
-namespace Yehor\Leistungsverzeichnis\admin;
+namespace EBS\Leistungsverzeichnis\admin;
 
 // Sicherheitscheck (sollte immer ganz oben stehen)
 if (!defined('ABSPATH')) {

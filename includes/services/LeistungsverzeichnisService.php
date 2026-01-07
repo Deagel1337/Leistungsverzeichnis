@@ -1,8 +1,8 @@
 <?php
-namespace Yehor\Leistungsverzeichnis\services;
+namespace EBS\Leistungsverzeichnis\services;
 
-use Yehor\Leistungsverzeichnis\JsonOptionAndFileStorage;
-use Yehor\Leistungsverzeichnis\shortcode\ShortcodeManager;
+use EBS\Leistungsverzeichnis\JsonOptionAndFileStorage;
+use EBS\Leistungsverzeichnis\shortcode\ShortcodeManager;
 
 class LeistungsverzeichnisService {
 

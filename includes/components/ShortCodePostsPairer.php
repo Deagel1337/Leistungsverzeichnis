@@ -1,11 +1,11 @@
 <?php
 
-namespace Yehor\Leistungsverzeichnis\components;
+namespace EBS\Leistungsverzeichnis\components;
 
-use Yehor\Leistungsverzeichnis\JsonOptionAndFileStorage;
-use Yehor\Leistungsverzeichnis\components\ShortcodePostHandler;
-use Yehor\Leistungsverzeichnis\components\ShortcodePostLogic;
-use Yehor\Leistungsverzeichnis\components\ShortcodePostRenderer;
+use EBS\Leistungsverzeichnis\JsonOptionAndFileStorage;
+use EBS\Leistungsverzeichnis\components\ShortcodePostHandler;
+use EBS\Leistungsverzeichnis\components\ShortcodePostLogic;
+use EBS\Leistungsverzeichnis\components\ShortcodePostRenderer;
 
 class ShortcodePostsPairer {
     private $logic;

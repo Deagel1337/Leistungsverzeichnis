@@ -1,6 +1,6 @@
 <?php
 
-namespace Yehor\Leistungsverzeichnis\components;
+namespace EBS\Leistungsverzeichnis\components;
 
 class ShortcodePostHandler {
     private $logic;

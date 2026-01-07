@@ -1,5 +1,5 @@
 {
-    "name": "yehor/leistungsverzeichnis",
+    "name": "ebs/leistungsverzeichnis",
     "description": "Custom Plugin for synchronation",
     "type": "project",
     "require": {
@@ -7,7 +7,7 @@
     "license": "GPL-2.0-only",
     "autoload": {
         "psr-4": {
-            "Yehor\\Leistungsverzeichnis\\": "includes/"
+            "EBS\\Leistungsverzeichnis\\": "includes/"
         }
     },
     "authors": [

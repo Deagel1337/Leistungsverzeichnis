@@ -1,6 +1,6 @@
 <?php
 
-namespace Yehor\Leistungsverzeichnis;
+namespace EBS\Leistungsverzeichnis;
 
 class JsonOptionAndFileStorage {
 

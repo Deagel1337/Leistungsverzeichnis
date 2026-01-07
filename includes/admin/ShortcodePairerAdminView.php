@@ -1,9 +1,9 @@
 <?php
-namespace Yehor\Leistungsverzeichnis\admin;
+namespace EBS\Leistungsverzeichnis\admin;
 
-use Yehor\Leistungsverzeichnis\components\ShortcodePostsPairer;
-use Yehor\Leistungsverzeichnis\components\ShortcodePostLogic;
-use Yehor\Leistungsverzeichnis\JsonOptionAndFileStorage;
+use EBS\Leistungsverzeichnis\components\ShortcodePostsPairer;
+use EBS\Leistungsverzeichnis\components\ShortcodePostLogic;
+use EBS\Leistungsverzeichnis\JsonOptionAndFileStorage;
 
 // Sicherheitscheck
 if (!defined('ABSPATH')) {

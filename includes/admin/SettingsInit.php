@@ -1,5 +1,5 @@
 <?php
-namespace Yehor\Leistungsverzeichnis\admin;
+namespace EBS\Leistungsverzeichnis\admin;
 
 function wporg_settings_init() {
     add_settings_section(

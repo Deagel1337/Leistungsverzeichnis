@@ -1,9 +1,9 @@
 <?php
 
-namespace Yehor\Leistungsverzeichnis\components;
+namespace EBS\Leistungsverzeichnis\components;
 
-use Yehor\Leistungsverzeichnis\JsonOptionAndFileStorage;
-use Yehor\Leistungsverzeichnis\shortcode\ShortcodeManager;
+use EBS\Leistungsverzeichnis\JsonOptionAndFileStorage;
+use EBS\Leistungsverzeichnis\shortcode\ShortcodeManager;
 
 class ShortcodePostLogic {
     private $jsonStorage;

@@ -1,5 +1,5 @@
 <?php
-namespace Yehor\Leistungsverzeichnis\shortcode;
+namespace EBS\Leistungsverzeichnis\shortcode;
 
 class ShortcodeManager
 {
