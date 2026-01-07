@@ -1,5 +1,15 @@
 #!/bin/bash
 
+# Funktionen zur hilfe
+
+# Hilfe anzeigen
+show_help() {
+    echo "Verwendung $0 [CONTAINER_NAME] [PLUGIN_PATH]"
+    echo "  CONTAINER_NAME: Name des Docker-Containers (Standard: workpress-wordpress1-1)"
+    echo "  PLUGIN_PATH: Pfad zu WordPress-Plugins im Container (Standard: /var/www/html/wp-content/plugins)"
+    exit 1
+}
+
 #  Funktion zum Installlieren von Paketen
 install_unzip() {
     echo "Checke, ob unzip installiert ist..."
@@ -13,6 +23,45 @@ install_unzip() {
         echo "✅unzip ist bereits installiert."
     fi
 }
+
+check_for_container() {
+    echo "🐳 Überprüfe, ob Container '$DOCKER_CONTAINER_NAME' existiert..."
+
+    # Prüfen, ob der Container existiert
+    if ! docker ps -a --format '{{.Names}}' | grep -q "^${DOCKER_CONTAINER_NAME}\$"; then
+        echo "❌ Container '$DOCKER_CONTAINER_NAME' existiert nicht. Bitte überprüfen Sie den Namen des Containers."
+        echo "💡 Verfübare Container:"
+        docker ps -a --format "table {{.Names}}\t{{.Status}}"
+        exit 1
+    fi
+
+    # Prüfen, ob der Container läuft
+    if ! docker ps --format "{{.Names}}" | grep -q "^${DOCKER_CONTAINER_NAME}$"; then
+        echo "⚠️  Container '$DOCKER_CONTAINER_NAME' existiert, läuft aber nicht!"
+        echo "🚀 Starte Container..."
+        if docker start "$DOCKER_CONTAINER_NAME"; then
+            echo "✅ Container wurde gestartet."
+        else
+            echo "❌ Fehler beim Starten des Containers!"
+            exit 1
+        fi
+    else
+        echo "✅ Container '$DOCKER_CONTAINER_NAME' läuft bereits."
+    fi
+}
+
+check_for_plugin_path() {
+    echo "Not Implemented"
+}
+
+
+# Argumente verarbeiten
+
+if [ "$1" == "-h" ] || [ "$1" == "--help" ]; then
+    show_help
+fi
+
+
 
 # Arbeitsverzeichnis = Verzeichnis, in dem das Skript liegt
 PLUGIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

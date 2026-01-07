@@ -1,6 +1,6 @@
 <?php
 
-namespace Yehor\Leistungsverzeichnis;
+namespace EBS\Leistungsverzeichnis;
 
 class JsonOptionAndFileStorage {
 
@@ -12,10 +12,10 @@ class JsonOptionAndFileStorage {
         } elseif (is_string($jsonData)) {
             $this->json = json_decode($jsonData, true);
             if (json_last_error() !== JSON_ERROR_NONE) {
-                throw new InvalidArgumentException('Ungültiges JSON übergeben');
+                throw new \InvalidArgumentException('Ungültiges JSON übergeben');
             }
         } else {
-            throw new InvalidArgumentException('JSON muss ein Array oder String sein');
+            throw new \InvalidArgumentException('JSON muss ein Array oder String sein');
         }
     }
 
@@ -57,34 +57,34 @@ class JsonOptionAndFileStorage {
      * @param string $optionName Name der Option, die den JSON-Inhalt speichert
      * @return array Der aktuelle JSON-Inhalt als Array
      */
-    public static function get_current_json(string $optionName = 'leistungsverzeichnis_json'): array {
+    public static function getCurrentJson(string $optionName = 'leistungsverzeichnis_json'): array {
         return get_option($optionName, []);
     }
 
     /**
      * Speichert ein Shortcode-Post-Paar in der Option.
      *
-     * @param array $short_code_post_pair Das Shortcode-Post-Paar, das gespeichert werden soll
+     * @param array $shortcode_post_pair Das Shortcode-Post-Paar, das gespeichert werden soll
      * @param string $optionName Name der Option, die den JSON-Inhalt speichert
      * @return bool true bei Erfolg, false bei Fehlern
      */
-    public function save_short_code_and_post_pair($short_code_post_pair, $optionName = 'leistungsverzeichnis_json'): bool {
+    public function saveShortcodePostPair($shortcode_post_pair, $optionName = 'leistungsverzeichnis_json'): bool {
         $existing = get_option($optionName, []);
-        $existing[] = $short_code_post_pair;
+        $existing[] = $shortcode_post_pair;
         return update_option($optionName, $existing);
     }
 
     /**
      * Gibt ein Shortcode-Post-Paar zurück, wenn es existiert.
      *
-     * @param string $short_code Der Shortcode, dessen Paar abgerufen werden soll.
+     * @param string $shortcode Der Shortcode, dessen Paar abgerufen werden soll.
      * @param string $optionName Name der Option, die den JSON-Inhalt speichert
      * @return array|null Das Shortcode-Post-Paar oder null, wenn nicht gefunden
      */
-    public function get_short_code_pair($short_code, $optionName = 'leistungsverzeichnis_json'): array | null {
+    public function getShortcodePair($shortcode, $optionName = 'leistungsverzeichnis_json'): array | null {
         $existing = get_option($optionName, []);
         foreach ($existing as $pair) {
-            if ($pair['short_code'] === $short_code) {
+            if ($pair['shortcode'] === $shortcode) {
                 return $pair;
             }
         }
@@ -94,131 +94,237 @@ class JsonOptionAndFileStorage {
     /**
      * Löscht ein Shortcode-Post-Paar aus der Option.
      *
-     * @param string $short_code Der Shortcode, dessen Paar gelöscht werden soll.
-     * @param string $optionName Name der Option, die den JSON-Inhalt speichert
+     * @param string $shortcode Der Shortcode, dessen Paar gelöscht werden soll.
+     * @param string $optionName Name der Option, die den JSON-Inhalt speichert, Standardnamen für die Option ist 'leistungsverzeichnis_json'
      * @return bool true bei Erfolg, false bei Fehlern
      */
-    public function delete_short_code_post_pair($short_code, $optionName = 'leistungsverzeichnis_json'): bool {
+    public function deleteShortcodePostPair($shortcode, $optionName = 'leistungsverzeichnis_json'): bool {
+        error_log("=== DELETE PAIR DEBUG ===");
+        error_log("Shortcode: " . $shortcode);
+        error_log("Option Name: " . $optionName);
+        
         $existing = get_option($optionName, []);
-    
-        foreach ($existing as $key => $pair) {
-            if ($pair['short_code'] === $short_code) {
-                error_log("Lösche Shortcode-Post-Paar: " . $pair['short_code']);
-                unset($existing[$key]);
-                $updated_result = update_option($optionName, $existing);
-    
-                if (!$updated_result) {
-                    error_log("Fehler beim Löschen des Shortcode-Post-Paares: " . $pair['short_code']);
-                    return false;
-                }
-    
-                return true;
+        error_log("Existing pairs count: " . count($existing));
+        error_log("Existing pairs: " . print_r($existing, true));
+        
+        // Suche das Paar
+        $pairKey = null;
+        $pair = null;
+        
+        foreach ($existing as $key => $currentPair) {
+            if ($currentPair['shortcode'] === $shortcode) {
+                $pairKey = $key;
+                $pair = $currentPair;
+                break;
             }
         }
-    
-        error_log("Shortcode " . $short_code . " existiert nicht.");
-    
-        return false;
+        
+        // Paar nicht gefunden
+        if ($pairKey === null) {
+            error_log("Shortcode '{$shortcode}' existiert nicht.");
+            return false;
+        }
+        
+        // Lösche Shortcode aus dem Beitrag
+        error_log("Lösche Shortcode-Post-Paar: {$pair['shortcode']}");
+        
+        if (!$this->deleteShortcodeFromPost($pair)) {
+            error_log("Fehler beim Löschen des Shortcodes aus dem Beitrag: {$pair['shortcode']}");
+        } else {
+            error_log('✅ Shortcode erfolgreich aus Post entfernt.');
+        }
+        
+        // Entferne Paar aus dem Array
+        unset($existing[$pairKey]);
+        
+        // Aktualisiere Option
+        if (!update_option($optionName, array_values($existing))) {
+            error_log("Fehler beim Aktualisieren der Option nach Löschung: {$pair['shortcode']}");
+            return false;
+        }
+        
+        return true;
     }
 
+    private function deleteShortcodeFromPost($shortcodePostPair): bool {
+        if (empty($shortcodePostPair['post_id']) || empty($shortcodePostPair['shortcode'])) {
+            return false;
+        }
+
+        $postId    = (int) $shortcodePostPair['post_id'];
+        $shortcode = (string) $shortcodePostPair['shortcode'];
+
+        $post = get_post($postId);
+        if ( ! $post || 'revision' === $post->post_type) {
+            return false;
+        }
+
+        // Shortcode-Tag sauber extrahieren (falls jemand "[mein_shortcode]" übergibt)
+        $tag = trim($shortcode);
+        $tag = trim($tag, "[]/ \t\n\r\0\x0B");
+        // sehr konservative Validierung des Tag-Namens
+        if ($tag === '' || !preg_match('/^[A-Za-z0-9_:-]+$/', $tag)) {
+            return false;
+        }
+
+        $original = (string) $post->post_content;
+        $content  = $original;
+
+        // 1) Klassische Shortcodes entfernen (umschließend und selbstschließend)
+        if (function_exists('get_shortcode_regex')) {
+            $pattern = get_shortcode_regex([$tag]);
+            // Entfernt ALLE Vorkommen
+            $content = preg_replace('/' . $pattern . '/s', '', $content);
+        } else {
+            // Fallback für extrem alte WP-Versionen
+            $tagQuoted = preg_quote($tag, '/');
+            // umschließend: [tag ...]...[/tag]
+            $content = preg_replace('/\['.$tagQuoted.'(?:\s+[^\]]*)?\](.*?)\[\/'.$tagQuoted.'\]/si', '', $content);
+            // selbstschließend: [tag ...] oder [tag ... /]
+            $content = preg_replace('/\['.$tagQuoted.'(?:\s+[^\]]*)?\/?\]/si', '', $content);
+        }
+
+        // 2) Ganzen Gutenberg-Shortcode-Block entfernen, wenn er genau diesen Shortcode enthält
+        //    <!-- wp:shortcode --> [mein_shortcode ...] <!-- /wp:shortcode -->
+        $tagQuotedForBlock = preg_quote($tag, '/');
+        $content = preg_replace(
+            '/<!--\s*wp:shortcode\s*-->.*?\['.$tagQuotedForBlock.'(?:\s+[^\]]*)?\/?\].*?<!--\s*\/wp:shortcode\s*-->[\r\n]*/si',
+            '',
+            $content
+        );
+
+        // 3) Aufräumen: übermäßige Leerzeilen reduzieren
+        $content = preg_replace("/\n{3,}/", "\n\n", $content);
+
+        if ($content === $original) {
+            return false;
+        }
+
+        $result = wp_update_post(
+            [
+                'ID'           => $postId,
+                'post_content' => $content,
+            ],
+            true // WP_Error bei Fehlern
+        );
+
+        if (is_wp_error($result)) {
+            error_log('Shortcode entfernen fehlgeschlagen: ' . $result->get_error_message());
+            return false;
+        }
+
+        return true;
+    }
+    
     /**
-     * @param string $optionName Name der Option, die den JSON-Inhalt speichert
+     * @param string $optionName Name der Option, die den JSON-Inhalt speichert. Standardnamen für die Option ist 'leistungsverzeichnis_json'
      * @return array Array mit allen Shortcode-Post-Paaren
      */
-    public function get_all_short_code_post_pairs($optionName = 'leistungsverzeichnis_json'): array {
+    public function getAllShortCodePostPairs($optionName = 'leistungsverzeichnis_json'): array {
         return get_option($optionName, []);
     }
 
     /**
-     * @param string $filename Dateiname der JSON-Datei
+     * @param string $filename Dateiname der JSON-Datei. Standardwert für diesen Parameter ist 'leistungsverzechnis.json'
      * @return bool|string Pfad zur Datei bei Erfolg, false bei Fehlern
      */
-    public function save_as_file(string $filename = 'leistungsverzeichnis.json'): bool | string {
-        $upload_dir = wp_upload_dir();
-        $base_dir = trailingslashit($upload_dir['basedir']) . 'leistungsverzeichnis/';
+    public function saveAsFile(string $filename = 'leistungsverzeichnis.json'): bool | string {
+        $uploadDir = wp_upload_dir();
+        $baseDir = trailingslashit($uploadDir['basedir']) . 'leistungsverzeichnis/';
 
-        if(!file_exists($base_dir)) {
-            wp_mkdir_p($base_dir);
+        if(!file_exists($baseDir)) {
+            wp_mkdir_p($baseDir);
         }
 
-        $file_path = $base_dir . sanitize_file_name($filename);
+        $filePath = $baseDir . sanitize_file_name($filename);
 
-        $result = file_put_contents($file_path, $this->asJsonString());
+        $result = file_put_contents($filePath, $this->asJsonString());
 
         if ($result === false) {
             return false;
         }
 
-        return $file_path;
+        return $filePath;
     }
 
     /**
-     * @param string $filename Dateiname der JSON-Datei
+     * @param string $filename Dateiname der JSON-Datei. Standardwert für diesen Parameter ist 'leistungsverzechnis.json'
      * @return bool true bei Erfolg, false bei Fehlern
      */
-    public function update_saved_file(string $filename = 'leistungsverzeichnis.json'): bool {
-        $upload_dir = wp_upload_dir();
-        $base_dir = trailingslashit($upload_dir['basedir']) . 'leistungsverzeichnis/';
+    public function updateSavedFile(string $filename = 'leistungsverzeichnis.json'): bool {
+        $uploadDir = wp_upload_dir();
+        $baseDir = trailingslashit($uploadDir['basedir']) . 'leistungsverzeichnis/';
 
-        if(!file_exists($base_dir)) {
-            wp_mkdir_p($base_dir);
+        if(!file_exists($baseDir)) {
+            wp_mkdir_p($baseDir);
         }
 
-        $file_path = $base_dir . sanitize_file_name($filename);
+        $filePath = $baseDir . sanitize_file_name($filename);
 
-        if (!file_exists($file_path)) {
+        if (!file_exists($filePath)) {
             return false;
         }
 
-        $result = file_put_contents($file_path, $this->asJsonString());
+        $result = file_put_contents($filePath, $this->asJsonString());
 
         return $result !== false;
     }
     
     /**
+     * Setze das Array im Objekt. Leere Arrays werden abgelehnt
      * @param array $json JSON-Daten als Array
      * @return bool true bei Erfolg, false bei Fehlern
+     * 
      */
-    public function set_json(array $json): bool {
+    public function setJson(array $json): bool {
+        if(empty($json)) {
+            return false;
+        }
+
         $this->json = $json;
         return true;
     }
 
     /**
-    * @param string $file_path Pfad zur JSON-Datei
+    * @param string $filePath Pfad zur JSON-Datei
     * @return array Array mit den geladenen JSON-Daten oder leeres Array bei Fehlern 
     */
-    public function load_from_file(string $file_path): array {
-        if(!file_exists($file_path) || !is_readable($file_path)) {
+    public function loadFromFile(string $filePath): array {
+        if(!file_exists($filePath) || !is_readable($filePath)) {
             return [];
         }
 
-        $json_data = file_get_contents($file_path);
-        $json_parsed = json_decode($json_data, true);
+        $jsonData = file_get_contents($filePath);
+        $jsonParsed = json_decode($jsonData, true);
 
         if(json_last_error() !== JSON_ERROR_NONE) {
             return [];
         }
 
-        return $json_parsed;
+        return $jsonParsed;
     }
 
-    public function does_json_file_exists(string $file_path = 'leistungsverzeichnis.json'): bool {
-        $upload_dir = wp_upload_dir();
-        $base_dir = trailingslashit($upload_dir['basedir']) . 'leistungsverzeichnis/';
-        $file_path = $base_dir . sanitize_file_name($file_path);
+    /**
+     * @param string $filePath Pfad zur JSON-Datei
+     * @return bool Gib true oder false zurück, bedeutet er überprüft, ob die Datei im Upload-Verzeichnis
+     * vorhanden ist
+     */
+    public function doesJsonFileExists(string $filePath = 'leistungsverzeichnis.json'): bool {
+        $uploadDir = wp_upload_dir();
+        $baseDir = trailingslashit($uploadDir['basedir']) . 'leistungsverzeichnis/';
+        $filePath = $baseDir . sanitize_file_name($filePath);
 
-        return file_exists($file_path);
+        return file_exists($filePath);
     }
 
     /**
      * Vergleicht den gespeicherten JSON-Inhalt mit neuen Daten und gibt nur die Änderungen zurück.
      *
-     * @param array $new_data Neues JSON-Array
+     * @param array $newData Neues JSON-Array
      * @return array Array mit 'added', 'removed' und 'changed' Einträgen
      */
-    public function compare_with(array $new_data): array {
-        $old_data = $this->json;
+    public function compareWith(array $newData): array {
+        $oldData = $this->json;
 
         // Hilfsfunktionen: Indexiere nach "Nr" oder beliebigem Key, hier nehme ich "Nr"
         $indexBy = function(array $list, string $key = 'Nr'): array {
@@ -231,19 +337,19 @@ class JsonOptionAndFileStorage {
             return $indexed;
         };
 
-        $old_indexed = $indexBy($old_data);
-        $new_indexed = $indexBy($new_data);
+        $oldIndexed = $indexBy($oldData);
+        $newIndexed = $indexBy($newData);
 
-        $added = array_diff_key($new_indexed, $old_indexed);
-        $removed = array_diff_key($old_indexed, $new_indexed);
+        $added = array_diff_key($newIndexed, $oldIndexed);
+        $removed = array_diff_key($oldIndexed, $newIndexed);
 
         $changed = [];
 
-        foreach (array_intersect_key($old_indexed, $new_indexed) as $key => $old_item) {
-            if ($old_item != $new_indexed[$key]) {
+        foreach (array_intersect_key($oldIndexed, $newIndexed) as $key => $oldItem) {
+            if ($oldItem != $newIndexed[$key]) {
                 $changed[$key] = [
-                    'old' => $old_item,
-                    'new' => $new_indexed[$key],
+                    'old' => $oldItem,
+                    'new' => $newIndexed[$key],
                 ];
             }
         }

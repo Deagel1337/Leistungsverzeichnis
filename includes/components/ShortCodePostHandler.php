@@ -1,12 +1,12 @@
 <?php
 
-namespace Yehor\Leistungsverzeichnis\components;
+namespace EBS\Leistungsverzeichnis\components;
 
-class ShortCodePostHandler {
+class ShortcodePostHandler {
     private $logic;
     private $messages = [];
 
-    public function __construct(ShortCodePostLogic $logic) {
+    public function __construct(ShortcodePostLogic $logic) {
         $this->logic = $logic;
     }
 
@@ -16,11 +16,11 @@ class ShortCodePostHandler {
 
     public function handlePairRequest(): bool {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_pair'])) {
-            $short_code = sanitize_text_field($_POST['short_code']);
-            $post_id = intval($_POST['post']);
+            $shortcode = sanitize_text_field($_POST['shortcode']);
+            $postId = intval($_POST['post']);
 
-            if ($short_code && $post_id) {
-                if ($this->logic->pairShortCodeAndPost($short_code, $post_id)) {
+            if ($shortcode && $postId) {
+                if ($this->logic->pairShortCodeAndPost($shortcode, $postId)) {
                     $this->messages[] = [
                         'type' => 'success',
                         'content' => 'Das Paar wurde erfolgreich erstellt.'
@@ -44,9 +44,9 @@ class ShortCodePostHandler {
 
     public function handleDeleteRequest(): bool {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_pair'])) {
-            $short_code = isset($_POST['short_code']) ? sanitize_text_field($_POST['short_code']) : '';
+            $shortcode = isset($_POST['shortcode']) ? sanitize_text_field($_POST['shortcode']) : '';
 
-            if (empty($short_code)) {
+            if (empty($shortcode)) {
                 $this->messages[] = [
                     'type' => 'error',
                     'content' => 'ShortCode muss angegeben werden.'
@@ -54,7 +54,7 @@ class ShortCodePostHandler {
                 return true;
             }
 
-            if ($this->logic->unpairShortCodeAndPost($short_code)) {
+            if ($this->logic->unpairShortCodeAndPost($shortcode)) {
                 $this->messages[] = [
                     'type' => 'success',
                     'content' => 'Paar wurde erfolgreich gelöscht.'
@@ -72,14 +72,14 @@ class ShortCodePostHandler {
 
     public function handleInsertShortcodeRequest(): bool {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['insert_shortcode'])) {
-            $short_code = sanitize_text_field($_POST['short_code']);
-            $shortcode_post_pair = $this->logic->getShortCodePostPair($short_code);
-            $post_id = intval($_POST['post']);
-            $post = get_post($post_id);
+            $shortcode = sanitize_text_field($_POST['shortcode']);
+            $shortcodePostPair = $this->logic->getShortCodePostPair($shortcode);
+            $postId = intval($_POST['post']);
+            $post = get_post($postId);
 
-            if ($short_code && $post && $shortcode_post_pair) {
-                if (!$this->logic->checkIfShortcodeIsInserted($shortcode_post_pair)) {
-                    if ($this->logic->insertShortCodeIntoPost($shortcode_post_pair)) {
+            if ($shortcode && $post && $shortcodePostPair) {
+                if (!$this->logic->checkIfShortcodeIsInserted($shortcodePostPair)) {
+                    if ($this->logic->insertShortCodeIntoPost($shortcodePostPair)) {
                         $this->messages[] = [
                             'type' => 'success',
                             'content' => 'Shortcode erfolgreich eingefügt.'
@@ -138,21 +138,172 @@ class ShortCodePostHandler {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_post'])) {
             $selectedShortcode = isset($_POST['selected_shortcode']) ? sanitize_text_field($_POST['selected_shortcode']) : '';
             
-            $result = $this->logic->createPostForShortcode($selectedShortcode);
-
-            if($result) {
+            if (empty($selectedShortcode)) {
                 $this->messages[] = [
-                    'type' => 'success',
-                    'content' => 'Beitrag wurde erfolgreich erstellt!'
+                    'type' => 'error',
+                    'content' => 'Kein Shortcode ausgewählt.'
                 ];
                 return true;
             }
-            else {
+            
+            // ✅ Erstelle Post und erhalte Post-ID
+            $postId = $this->logic->createPostForShortcode($selectedShortcode);
+
+            if ($postId && is_numeric($postId)) {
+                // ✅ Erstelle automatisch das Paar
+                $pairCreated = $this->logic->pairShortCodeAndPost($selectedShortcode, $postId);
+                
+                if ($pairCreated) {
+                    $this->messages[] = [
+                        'type' => 'success',
+                        'content' => "Beitrag und Paar für Shortcode '{$selectedShortcode}' erfolgreich erstellt (Post-ID: {$postId})!"
+                    ];
+                } else {
+                    $this->messages[] = [
+                        'type' => 'warning',
+                        'content' => "Beitrag erstellt (ID: {$postId}), aber Paar konnte nicht gespeichert werden."
+                    ];
+                }
+                return true;
+            } else {
                 $this->messages[] = [
                     'type' => 'error',
                     'content' => 'Fehler beim Erstellen des Beitrags.'
                 ];
             }
+        }
+        return false;
+    }
+
+    public function handleInsertSelectedShortcodesRequest(): bool {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['insert_selected_shortcodes'])) {
+            // Nonce-Prüfung
+            if (!wp_verify_nonce($_POST['lvz_nonce'] ?? '', 'lvz_insert_shortcodes')) {
+                $this->messages[] = [
+                    'type' => 'error',
+                    'content' => 'Sicherheitsprüfung fehlgeschlagen.'
+                ];
+                return true;
+            }
+
+            $selectedItems = $_POST['lvz_items'] ?? [];
+            
+            if (empty($selectedItems)) {
+                $this->messages[] = [
+                    'type' => 'warning',
+                    'content' => 'Keine Shortcodes ausgewählt.'
+                ];
+                return true;
+            }
+
+            $success = [];
+            $already = [];
+            $failed = [];
+
+            foreach ($selectedItems as $item) {
+                // Format: "shortcode|post_id"
+                $parts = explode('|', $item);
+                if (count($parts) !== 2) {
+                    continue;
+                }
+
+                $shortcode = sanitize_text_field($parts[0]);
+                $postId = intval($parts[1]);
+                
+                $shortcodePostPair = $this->logic->getShortCodePostPair($shortcode);
+                $post = get_post($postId);
+
+                if (!$shortcodePostPair || !$post) {
+                    $failed[] = $shortcode . ' → Post #' . $postId . ' (nicht gefunden)';
+                    continue;
+                }
+
+                if ($this->logic->checkIfShortcodeIsInserted($shortcodePostPair)) {
+                    $already[] = $shortcode . ' → ' . $post->post_title;
+                    continue;
+                }
+
+                if ($this->logic->insertShortCodeIntoPost($shortcodePostPair)) {
+                    $success[] = $shortcode . ' → ' . $post->post_title;
+                } else {
+                    $failed[] = $shortcode . ' → ' . $post->post_title;
+                }
+            }
+
+            // Ergebnis-Nachrichten
+            if (!empty($success)) {
+                $this->messages[] = [
+                    'type' => 'success',
+                    'content' => 'Erfolgreich eingefügt (' . count($success) . '):<br>' . implode('<br>', array_map('esc_html', $success))
+                ];
+            }
+            if (!empty($already)) {
+                $this->messages[] = [
+                    'type' => 'warning',
+                    'content' => 'Bereits vorhanden (' . count($already) . '):<br>' . implode('<br>', array_map('esc_html', $already))
+                ];
+            }
+            if (!empty($failed)) {
+                $this->messages[] = [
+                    'type' => 'error',
+                    'content' => 'Fehlgeschlagen (' . count($failed) . '):<br>' . implode('<br>', array_map('esc_html', $failed))
+                ];
+            }
+
+            return true;
+        }
+        return false;
+    }
+
+    public function handleDeleteSelectedPairsRequest(): bool {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_selected_pairs'])) {
+            $selectedItems = $_POST['lvz_items'] ?? [];
+            
+            if (empty($selectedItems)) {
+                $this->messages[] = [
+                    'type' => 'warning',
+                    'content' => 'Keine Paare zum Löschen ausgewählt.'
+                ];
+                return true;
+            }
+
+            $success = [];
+            $failed = [];
+
+            foreach ($selectedItems as $item) {
+                // Format: "shortcode|post_id"
+                $parts = explode('|', $item);
+                if (count($parts) !== 2) {
+                    continue;
+                }
+
+                $shortcode = sanitize_text_field($parts[0]);
+                $postId = intval($parts[1]);
+                $post = get_post($postId);
+                $postTitle = $post ? $post->post_title : "Post #$postId";
+
+                if ($this->logic->unpairShortCodeAndPost($shortcode)) {
+                    $success[] = $shortcode . ' → ' . $postTitle;
+                } else {
+                    $failed[] = $shortcode . ' → ' . $postTitle;
+                }
+            }
+
+            // Ergebnis-Nachrichten
+            if (!empty($success)) {
+                $this->messages[] = [
+                    'type' => 'success',
+                    'content' => 'Erfolgreich gelöscht (' . count($success) . '):<br>' . implode('<br>', array_map('esc_html', $success))
+                ];
+            }
+            if (!empty($failed)) {
+                $this->messages[] = [
+                    'type' => 'error',
+                    'content' => 'Löschen fehlgeschlagen (' . count($failed) . '):<br>' . implode('<br>', array_map('esc_html', $failed))
+                ];
+            }
+
+            return true;
         }
         return false;
     }
